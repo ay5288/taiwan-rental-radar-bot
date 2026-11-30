@@ -573,9 +573,11 @@ def make_rental_carousel_card():
     S = chr(47)
     houses, _, sub_cnt = fetch_rental_data()
     top_h = next(iter(houses), {})
-    h_title = str(top_h.get("title", "雙北捷運沿線・台電計費可租補精選好房"))
-    h_tag = str(top_h.get("tag", "🟢台電計費 🟢可申請租補"))
-    h_url = str(top_h.get("url", "https://591.com.tw"))
+    h_title = str(top_h.get("title", "雙北捷運沿線・台電計費可租補精選好房"))[:60] or "雙北捷運沿線精選好房"
+    h_tag = str(top_h.get("tag", "🟢台電計費 🟢可申請租補"))[:60] or "🟢台電計費 🟢可申請租補"
+    raw_url = str(top_h.get("url", "https://591.com.tw")).strip()
+    h_url = urllib.parse.quote(raw_url, safe=":/?&=%#+-_.") if raw_url.startswith("http") else "https://591.com.tw"
+    safe_home_url = urllib.parse.quote(HOME_AFFILIATE_URL.strip(), safe=":/?&=%#+-_.") if HOME_AFFILIATE_URL.strip().startswith("http") else "https://shopee.tw"
 
     app_uri = f"{RENDER_BASE_URL}/rental_app?openExternalBrowser=1"
     share_msg = urllib.parse.quote(
@@ -621,7 +623,7 @@ def make_rental_carousel_card():
             TextComponent(text="👈 向左滑動返回「雙北急件搶房雷達 Pro」", size="xxs", color="#475569", weight="bold")
         ]),
         footer=BoxComponent(layout="vertical", spacing="sm", background_color="#FFFFFF", contents=[
-            ButtonComponent(style="primary", color="#1E3A8A", height="sm", action=URIAction(label="🛒 領取搬家居家折價神券", uri=HOME_AFFILIATE_URL)),
+            ButtonComponent(style="primary", color="#1E3A8A", height="sm", action=URIAction(label="🛒 領取搬家居家折價神券", uri=safe_home_url)),
             ButtonComponent(style="primary", color="#064E3B", height="sm", action=URIAction(label="💌 免費分享搶房神器給好友", uri=share_uri))
         ])
     )
@@ -673,9 +675,9 @@ def on_text(event):
             if not cond_strs:
                 line_bot_api.reply_message(event.reply_token, TextSendMessage(text=f"⚠️ 格式提示：請輸入例如「通行證 五股,新莊 9000-16000 / 板橋,新埔 12000-19000 / 過濾仲介」，或直接點下方網頁一鍵產生：\n{app_uri}"))
                 return
-            c1 = cond_strs[0] if len(cond_strs) > 0 else ""
-            c2 = cond_strs[1] if len(cond_strs) > 1 else ""
-            c3 = cond_strs[2] if len(cond_strs) > 2 else ""
+            c1 = cond_strs if len(cond_strs) > 0 else ""
+            c2 = cond_strs if len(cond_strs) > 1 else ""
+            c3 = cond_strs if len(cond_strs) > 2 else ""
             uname = get_user_name(uid)
             call_sheet({"action": "subscribe_v2", "user_id": uid, "user_name": uname, "c1": c1, "c2": c2, "c3": c3, "filter_agent": filter_agent})
             msg = (
