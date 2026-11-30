@@ -28,10 +28,10 @@ handler = WebhookHandler(LINE_CHANNEL_SECRET)
 TAIPEI_NEW_TAIPEI_ZONES = ["台北", "臺北", "新北", "板橋", "新莊", "五股", "泰山", "中和", "永和", "三重", "蘆洲", "新店", "淡水", "汐止", "土城", "中山", "大安", "信義", "內湖", "士林", "北投", "松山", "萬華", "文山", "南港", "大同", "中正"]
 
 FALLBACK_HOUSES = [
-    {"id": "H01", "source": "591屋主直po", "area": "新北五股/機捷泰山", "title": "近機捷泰山站・採光陽台大套房（台電計費可租補）", "rent": "13500", "spec": "9坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租免仲", "url": "https://591.com.tw", "is_dup": False},
-    {"id": "H02", "source": "樂居實價", "area": "台北中山/淡水線", "title": "捷運中山站步行4分鐘・電梯管理溫馨套房", "rent": "18500", "spec": "8坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟡一度5元", "url": "https://leju.com.tw", "is_dup": False},
-    {"id": "H03", "source": "好房網快租", "area": "新北板橋/板南線", "title": "捷運新埔站3分鐘・獨洗曬流理台溫馨大套房", "rent": "14800", "spec": "9.5坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢免管理費", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "H04", "source": "FB屋主社團", "area": "新北中和/中和新蘆線", "title": "景安捷運站步行5分鐘・雙人陽台採光套房", "rent": "14000", "spec": "8.5坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補", "url": "https://facebook.com", "is_dup": False}
+    {"id": "H01", "source": "591精準搜尋", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房即時列表", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "H02", "source": "好房網快租", "area": "台北中山/淡水線", "title": "台北市中山區・捷運沿線電梯採光套房即時列表", "rent": "18500", "spec": "8~12坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "H03", "source": "591精準搜尋", "area": "新北板橋/板南線", "title": "板橋・新埔・江子翠｜獨洗曬台電計費套房即時列表", "rent": "14800", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近板南線", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "H04", "source": "FB雙北自租社團", "area": "新北中和/永和", "title": "中永和・景安頂溪捷運圈｜屋主自租免仲介費即時貼文", "rent": "14000", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://facebook.com", "is_dup": False}
 ]
 
 FALLBACK_DEALS = [
@@ -71,7 +71,7 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/4.0 (https://onrender.com)", "Cookie": "over18=1"}
+        headers = {"User-Agent": "TaipeiRentalRadar/5.0 (https://onrender.com)", "Cookie": "over18=1"}
         res = requests.get("https://ptt.cc", headers=headers, timeout=6)
         blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', res.text, re.S)
         for idx, blk in enumerate(reversed(blocks)):
@@ -125,7 +125,7 @@ def call_sheet(payload: dict):
 
 @app.api_route("/", methods=["GET", "HEAD"])
 def root():
-    return {"status": "Online", "service": "Taipei & New Taipei Pro Rental Super App 4.0"}
+    return {"status": "Online", "service": "Taipei & New Taipei Pro Rental Super App 5.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
@@ -391,7 +391,7 @@ def taipei_rental_super_app(msg: str = ""):
         const city = document.getElementById('plat-city').value;
         const list = PLAT_LINKS[city] || PLAT_LINKS["新北新莊五股泰山"];
         document.getElementById('plat-links').innerHTML = list.map(p =>
-          `<a class="plat-btn" href="${{p.url}}" target="_blank">${{p.name}}</a>`
+          `<a class="plat-btn" href="${{p.url}}">${{p.name}}</a>`
         ).join('');
       }}
 
@@ -442,7 +442,7 @@ def taipei_rental_super_app(msg: str = ""):
             <div style="font-size:12px;font-weight:800;margin-top:6px;">🤖 AI防雷：${{h.tag}}</div>
             <div style="margin-top:8px;"><span class="rent-price">${{rentStr}}</span></div>
             <div class="btn-row">
-              <a class="btn btn-emerald" href="${{h.url}}" target="_blank">👉 導回原平台搶先看房</a>
+              <a class="btn btn-emerald" href="${{h.url}}">👉 前往原平台查看最新物件</a>
             </div>
           </div>`;
         }}).join('');
@@ -542,7 +542,7 @@ def taipei_rental_super_app(msg: str = ""):
       function copyDeal(code, url, btn) {{
         if (code && navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {{}});
         btn.innerText = '✅ 已複製碼！跳轉中...';
-        setTimeout(() => {{ window.open(url, '_blank'); btn.innerText = '📋 複製碼並搶購'; }}, 600);
+        setTimeout(() => {{ window.location.href = url; }}, 400);
       }}
 
       function renderDeals() {{
@@ -665,9 +665,9 @@ def on_text(event):
             if not cond_strs:
                 line_bot_api.reply_message(event.reply_token, TextSendMessage(text=f"⚠️ 格式提示：請輸入例如「通行證 五股,新莊 9000-16000 / 板橋,新埔 12000-19000 / 過濾仲介」，或直接點下方網頁一鍵產生：\n{app_uri}"))
                 return
-            c1 = cond_strs[0] if len(cond_strs) > 0 else ""
-            c2 = cond_strs[1] if len(cond_strs) > 1 else ""
-            c3 = cond_strs[2] if len(cond_strs) > 2 else ""
+            c1 = cond_strs if len(cond_strs) > 0 else ""
+            c2 = cond_strs if len(cond_strs) > 1 else ""
+            c3 = cond_strs if len(cond_strs) > 2 else ""
             uname = get_user_name(uid)
             call_sheet({"action": "subscribe_v2", "user_id": uid, "user_name": uname, "c1": c1, "c2": c2, "c3": c3, "filter_agent": filter_agent})
             msg = (
