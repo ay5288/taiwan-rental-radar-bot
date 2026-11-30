@@ -71,7 +71,7 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/5.0 (https://onrender.com)", "Cookie": "over18=1"}
+        headers = {"User-Agent": "TaipeiRentalRadar/6.0 (https://onrender.com)", "Cookie": "over18=1"}
         res = requests.get("https://ptt.cc", headers=headers, timeout=6)
         blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', res.text, re.S)
         for idx, blk in enumerate(reversed(blocks)):
@@ -87,13 +87,13 @@ def get_ptt_taipei_safe():
                     seen_sigs.add(sig)
                     items.append({
                         "id": f"PTT{idx+1}", "source": "PTT Rent_apart", "area": city_tag,
-                        "title": title, "rent": rent_val, "spec": "PTT 公開列表導流",
+                        "title": title, "rent": rent_val, "spec": "PTT 公開原文直達",
                         "tag": run_ai_anti_trap(title), "url": "https://ptt.cc" + href, "is_dup": is_dup
                     })
     except Exception:
         pass
     PTT_CACHE["ts"] = now
-    PTT_CACHE["items"] = items[:15]
+    PTT_CACHE["items"] = items[:25]
     return PTT_CACHE["items"]
 
 def fetch_rental_data():
@@ -125,7 +125,15 @@ def call_sheet(payload: dict):
 
 @app.api_route("/", methods=["GET", "HEAD"])
 def root():
-    return {"status": "Online", "service": "Taipei & New Taipei Pro Rental Super App 5.0"}
+    ptt_items = get_ptt_taipei_safe()
+    for p in ptt_items[:15]:
+        if not p.get("is_dup"):
+            call_sheet({
+                "action": "add_house", "area": p.get("area", "雙北"), "title": p.get("title", ""),
+                "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "PTT 公開原文直達"),
+                "tag": p.get("tag", ""), "url": p.get("url", "https://ptt.cc")
+            })
+    return {"status": "Online", "service": "Taipei & New Taipei 10-Listing 5-Min Radar Pro 6.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
@@ -144,7 +152,7 @@ def taipei_rental_super_app(msg: str = ""):
     S = chr(47)
     houses_json = json.dumps(houses, ensure_ascii=False)
     deals_json = json.dumps(deals, ensure_ascii=False)
-    toast_html = '<div class="toast">🚨 已發布至雙北雲端雷達！系統已啟動 5 分鐘極速推播通知租客！</div>' if msg == "pushed" else ""
+    toast_html = '<div class="toast">🚨 已發布至雙北雲端雷達！系統已啟動 5 分鐘極速推播（每區精選10間）通知租客！</div>' if msg == "pushed" else ""
 
     html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
@@ -190,8 +198,8 @@ def taipei_rental_super_app(msg: str = ""):
       {toast_html}
       <div class="hero">
         <div style="font-size:12px;color:#FDE68A;font-weight:900;">⚡ 急件搶房通行證 · 全功能免費開放中</div>
-        <div style="font-size:18px;font-weight:900;margin-top:6px;line-height:1.4;">雙北跨 5 大平台聚合導流，好物件上架 5 分鐘內搶先通知！</div>
-        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 內建 AI 防雷標籤 ＆ 仲介重複過濾</div>
+        <div style="font-size:18px;font-weight:900;margin-top:6px;line-height:1.4;">雙北跨 5 大平台聚合導流，好物件上架 5 分鐘內每區精選推播 10 間！</div>
+        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 每筆皆可直接打開原物件網頁</div>
       </div>
 
       <div class="card">
@@ -208,7 +216,7 @@ def taipei_rental_super_app(msg: str = ""):
       <div class="card" style="background:#ECFDF5;border:1.5px solid #10B981;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div style="font-size:15px;font-weight:900;color:#065F46;">🎫 免費開通「急件搶房通行證」</div>
-          <span style="background:#047857;color:#FFF;font-size:10px;font-weight:900;padding:3px 8px;border-radius:10px;">5分鐘極速推播</span>
+          <span style="background:#047857;color:#FFF;font-size:10px;font-weight:900;padding:3px 8px;border-radius:10px;">5分鐘推播10間</span>
         </div>
         <div style="font-size:11px;color:#047857;margin-top:4px;">最多設定 <b>3 組</b>不同捷運線或行政區（每組鎖定 1～2 區 ＋ 明確預算區間，每日上限 30 則）</div>
 
@@ -326,7 +334,7 @@ def taipei_rental_super_app(msg: str = ""):
             <input name="spec" class="field" placeholder="坪數房型" value="9坪 / 獨立套房"/>
           </div>
           <input name="tag" class="field" placeholder="特色標籤（如：台電計費・可租補・屋主自租）" value="台電計費・可租補"/>
-          <input name="url" class="field" placeholder="原平台網址或預約聯絡連結" value="https://591.com.tw"/>
+          <input name="url" class="field" placeholder="原物件網址或預約聯絡連結" value="https://591.com.tw" required/>
           <button type="submit" class="btn btn-emerald" style="width:100%;margin-top:10px;">⚡ 立即上架並推播通知租客</button>
         </form>
       </div>
@@ -442,7 +450,7 @@ def taipei_rental_super_app(msg: str = ""):
             <div style="font-size:12px;font-weight:800;margin-top:6px;">🤖 AI防雷：${{h.tag}}</div>
             <div style="margin-top:8px;"><span class="rent-price">${{rentStr}}</span></div>
             <div class="btn-row">
-              <a class="btn btn-emerald" href="${{h.url}}">👉 前往原平台查看最新物件</a>
+              <a class="btn btn-emerald" href="${{h.url}}">👉 打開原物件網頁</a>
             </div>
           </div>`;
         }}).join('');
@@ -572,7 +580,7 @@ def make_rental_carousel_card():
     app_uri = f"{RENDER_BASE_URL}/rental_app?openExternalBrowser=1"
     share_msg = urllib.parse.quote(
         f"🏠【雙北急件搶房雷達 · 免費開通通行證神器】\n"
-        f"⚡ 聚合 591、樂居、好房網、PTT、FB 社團，好房上架 5 分鐘內搶先通知！\n"
+        f"⚡ 聚合 591、樂居、好房網、PTT、FB 社團，好房上架 5 分鐘內每區推播 10 間！\n"
         f"🎙️ 內建現場分貝噪音儀、羅盤採光儀、定型化契約掃描器與電費租補試算！\n"
         f"👉 免費領取通行證：\n{app_uri}"
     )
@@ -593,8 +601,8 @@ def make_rental_carousel_card():
         footer=BoxComponent(layout="vertical", spacing="sm", background_color="#FFFFFF", contents=[
             ButtonComponent(style="primary", color="#047857", height="sm", action=URIAction(label="🎫 免費設定3組條件 ＆ 看房黑科技", uri=app_uri)),
             BoxComponent(layout="horizontal", spacing="sm", contents=[
-                ButtonComponent(style="primary", color="#D97706", height="sm", action=URIAction(label="👉 搶先看這間", uri=h_url)),
-                ButtonComponent(style="secondary", height="sm", action=MessageAction(label="📡 最新列表", text="最新好房"))
+                ButtonComponent(style="primary", color="#D97706", height="sm", action=URIAction(label="👉 打開原物件網頁", uri=h_url)),
+                ButtonComponent(style="secondary", height="sm", action=MessageAction(label="📡 精選10間", text="最新好房"))
             ]),
             BoxComponent(layout="horizontal", spacing="sm", contents=[
                 ButtonComponent(style="secondary", height="sm", action=MessageAction(label="📍 新北物件", text="新北")),
@@ -665,9 +673,9 @@ def on_text(event):
             if not cond_strs:
                 line_bot_api.reply_message(event.reply_token, TextSendMessage(text=f"⚠️ 格式提示：請輸入例如「通行證 五股,新莊 9000-16000 / 板橋,新埔 12000-19000 / 過濾仲介」，或直接點下方網頁一鍵產生：\n{app_uri}"))
                 return
-            c1 = cond_strs if len(cond_strs) > 0 else ""
-            c2 = cond_strs if len(cond_strs) > 1 else ""
-            c3 = cond_strs if len(cond_strs) > 2 else ""
+            c1 = cond_strs[0] if len(cond_strs) > 0 else ""
+            c2 = cond_strs[1] if len(cond_strs) > 1 else ""
+            c3 = cond_strs[2] if len(cond_strs) > 2 else ""
             uname = get_user_name(uid)
             call_sheet({"action": "subscribe_v2", "user_id": uid, "user_name": uname, "c1": c1, "c2": c2, "c3": c3, "filter_agent": filter_agent})
             msg = (
@@ -676,7 +684,7 @@ def on_text(event):
                 + (f"📌 監控條件 2：{c2}\n" if c2 else "")
                 + (f"📌 監控條件 3：{c3}\n" if c3 else "")
                 + f"🛡️ 仲介重複過濾：{'開啟' if filter_agent == 'Y' else '關閉'}\n"
-                f"⚡ 推播速度：新上架 5 分鐘內極速通知（每日上限 30 則）\n\n"
+                f"⚡ 推播規模：5 分鐘內每區極速推播精選 10 間（每筆皆附原物件網頁）\n\n"
                 f"🎙️ 立即開啟現場分貝儀／羅盤採光儀／契約掃描器：\n{app_uri}"
             )
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text=msg))
@@ -684,18 +692,18 @@ def on_text(event):
 
         houses, _, _ = fetch_rental_data()
         if txt in ["最新好房", "最新列表", "好房"]:
-            lines = ["📡【雙北跨 5 大平台・最新釋出精選列表】"]
-            for idx, h in enumerate(houses[:6], 1):
-                lines.append(f"\n{idx}. [{h.get('source','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 原站直達：{h.get('url','')}")
+            lines = ["📡【雙北跨 5 大平台・最新精選 10 間物件】"]
+            for idx, h in enumerate(houses[:10], 1):
+                lines.append(f"\n{idx}. [{h.get('source','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 打開原物件網頁：{h.get('url','')}")
             lines.append(f"\n🎫 免費設定 3 組捷運線搶先通知 ＆ 看房工具箱：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
 
         matched = [h for h in houses if any(k in (h.get("area", "") + h.get("title", "")) for k in [txt]) and len(txt) >= 2]
         if matched:
-            lines = [f"🔍 為您找到雙北「{txt}」最新釋出物件："]
-            for h in matched[:4]:
-                lines.append(f"\n🏠 {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 導回原平台：{h.get('url','')}")
+            lines = [f"🔍 為您找到雙北「{txt}」最新精選物件（最多 10 間）："]
+            for idx, h in enumerate(matched[:10], 1):
+                lines.append(f"\n{idx}. {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 打開原物件網頁：{h.get('url','')}")
             lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
