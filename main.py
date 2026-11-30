@@ -13,6 +13,7 @@ app = FastAPI()
 LINE_CHANNEL_ACCESS_TOKEN = os.getenv("LINE_CHANNEL_ACCESS_TOKEN", "")
 LINE_CHANNEL_SECRET = os.getenv("LINE_CHANNEL_SECRET", "")
 
+
 # ⚠️ 1. 請填入「台灣租屋即時雷達與居家分潤資料庫」的 Google Apps Script /exec 網址
 GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycby_vfDW9aNa-Yzpx1d2xYr_2NOcExJuQWsM8n0Ywt724XxEqy-8DhWDuZWJSJko4pXF/exec"
 # ⚠️ 2. 請填入這個雙北租屋雷達機器人的 LINE 官方帳號 ID（包含 @ 符號，例如 @123abcde）
@@ -106,7 +107,10 @@ def fetch_rental_data():
         data = r.json()
         if data.get("status") == "ok":
             for h in data.get("houses", []):
-                h["tag"] = run_ai_anti_trap(h.get("title", ""), h.get("tag", ""))
+                raw_u = str(h.get("url", "")).strip()
+                m_u = re.search(r'(https?://[^\s,，"\']+)', raw_u)
+                h["url"] = m_u.group(1) if m_u else "https://591.com.tw"
+                h["tag"] = run_ai_anti_trap(str(h.get("title", "")), str(h.get("tag", "")))
                 h["is_dup"] = False
                 sheet_houses.append(h)
             if data.get("deals"):
@@ -576,7 +580,9 @@ def make_rental_carousel_card():
     h_title = str(top_h.get("title", "雙北捷運沿線・台電計費可租補精選好房"))[:60] or "雙北捷運沿線精選好房"
     h_tag = str(top_h.get("tag", "🟢台電計費 🟢可申請租補"))[:60] or "🟢台電計費 🟢可申請租補"
     raw_url = str(top_h.get("url", "https://591.com.tw")).strip()
-    h_url = urllib.parse.quote(raw_url, safe=":/?&=%#+-_.") if raw_url.startswith("http") else "https://591.com.tw"
+    m_u = re.search(r'(https?://[^\s,，"\']+)', raw_url)
+    clean_url = m_u.group(1) if m_u else "https://591.com.tw"
+    h_url = urllib.parse.quote(clean_url, safe=":/?&=%#+-_.")
     safe_home_url = urllib.parse.quote(HOME_AFFILIATE_URL.strip(), safe=":/?&=%#+-_.") if HOME_AFFILIATE_URL.strip().startswith("http") else "https://shopee.tw"
 
     app_uri = f"{RENDER_BASE_URL}/rental_app?openExternalBrowser=1"
