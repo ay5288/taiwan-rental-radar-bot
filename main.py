@@ -18,7 +18,7 @@ GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycby_vfDW9aNa-Yzpx1d2x
 # ⚠️ 2. 請填入這個雙北租屋雷達機器人的 LINE 官方帳號 ID（包含 @ 符號，例如 @123abcde）
 LINE_BOT_BASIC_ID = "@676vdcvf"
 # ⚠️ 3. 請填入這個雙北租屋雷達機器人的 Render 公開網址（結尾不要加斜線）
-RENDER_BASE_URL = "https://onrender.com"
+RENDER_BASE_URL = "https://taiwan-rental-radar-bot.onrender.com"
 # ⚠️ 4. 可填入您的蝦皮／momo／特力屋居家佈置聯盟分潤首頁網址
 HOME_AFFILIATE_URL = "https://shopee.tw"
 
