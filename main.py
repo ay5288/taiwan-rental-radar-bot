@@ -182,9 +182,9 @@ def house_detail_page(hid: str):
     h = next((x for x in houses if str(x.get("id")) == hid), houses)
     rent_str = f"NT$ {int(h['rent']):,} / 月" if str(h.get("rent", "")).isdigit() else str(h.get("rent", "詳內文"))
     raw_u = str(h.get("url", "")).strip()
-    SL, CL, QM = chr(47), chr(58), chr(63)
-    kw = urllib.parse.quote(f"591 租屋網 {h.get('area', '')} {h.get('title', '')[:15]}")
-    ext_link = raw_u if raw_u.startswith("http") else f"https{CL}{SL}{SL}://google.com{SL}search{QM}q={kw}"
+    clean_area = re.sub(r'[/｜|（）()・]', ' ', str(h.get("area", "雙北"))).strip()
+    kw = urllib.parse.quote(f"591 租屋網 {clean_area} 獨立套房")
+    ext_link = raw_u if raw_u.startswith("http") else ("https://google.com" + kw)
 
     html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
@@ -209,10 +209,11 @@ def house_detail_page(hid: str):
         1. 簽約前請核對房東身分證與建物權狀。<br>
         2. 依內政部定型化契約，房東不得禁止申請租屋補助或報稅。
       </div>
-      <a class="btn btn-green" href="{ext_link}" target="_blank" rel="noopener">🌐 前往原始貼文 / 公開搜尋查看聯繫方式</a>
+      <a class="btn btn-green" href="{ext_link}">🌐 前往原始貼文 / 公開搜尋查看聯繫方式</a>
       <a class="btn btn-gray" href="/rental_app">⬅️ 返回雙北急件搶房雷達列表</a>
     </div></body></html>"""
     return HTMLResponse(content=html)
+
 @app.get("/rental_app", response_class=HTMLResponse)
 def taipei_rental_super_app(msg: str = ""):
     houses, deals, sub_cnt = fetch_rental_data()
