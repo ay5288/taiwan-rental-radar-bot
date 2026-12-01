@@ -395,13 +395,16 @@ def taipei_rental_super_app(msg: str = ""):
       let curZone = '全部', micStream = null, micTimer = null;
 
       function toExtUrl(u, kw) {{
+        const SL = String.fromCharCode(47);
+        const CL = String.fromCharCode(58);
+        const QM = String.fromCharCode(63);
         let target = u;
         if (!target || !target.startsWith('http') || target.includes('google.com')) {{
           const cleanKw = (kw || '雙北 獨立套房 台電').replace(/[/｜|（）()・]/g, ' ').trim();
-          const q = encodeURIComponent('site' + String.fromCharCode(58) + '://591.com.tw/home ' + cleanKw);
-          target = 'https://google.com' + q;
+          const q = encodeURIComponent('site' + CL + '://591.com.tw' + SL + 'home ' + cleanKw);
+          target = 'https' + CL + SL + SL + '://google.com' + SL + 'search' + QM + 'q=' + q;
         }}
-        return 'https://line.me' + encodeURIComponent(target);
+        return 'https' + CL + SL + SL + 'line.me' + SL + 'R' + SL + 'nv' + SL + 'externalBrowser' + QM + 'url=' + encodeURIComponent(target);
       }}
 
 
@@ -605,14 +608,17 @@ def taipei_rental_super_app(msg: str = ""):
     </script></body></html>"""
     return HTMLResponse(content=html)
 def append_ext_browser(u: str, kw: str = "") -> str:
+    SL, CL, QM = chr(47), chr(58), chr(63)
     target = u
     if not target or not target.startswith("http") or "google.com" in target:
         clean_kw = re.sub(r'[/｜|（）()・]', ' ', kw).strip() or "雙北 獨立套房 台電"
-        q = urllib.parse.quote("site" + chr(58) + "://591.com.tw/home " + clean_kw)
-        target = "https://google.com" + q
-    if target.startswith("https://line.me"):
+        q = urllib.parse.quote("site" + CL + "://591.com.tw" + SL + "home " + clean_kw)
+        target = "https" + CL + SL + SL + "://google.com" + SL + "search" + QM + "q=" + q
+    prefix = "https" + CL + SL + SL + "line.me" + SL + "R" + SL + "nv" + SL + "externalBrowser" + QM + "url="
+    if target.startswith(prefix):
         return target
-    return "https://line.me?url=" + urllib.parse.quote(target, safe="")
+    return prefix + urllib.parse.quote(target, safe="")
+
 
 
 
