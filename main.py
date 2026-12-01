@@ -187,6 +187,54 @@ async def web_house_add(
         "rent": rent.strip(), "spec": spec.strip(), "tag": tag.strip(), "url": target_url
     })
     return RedirectResponse(url="/rental_app?msg=pushed", status_code=303)
+@app.get("/rental_app", response_class=HTMLResponse)
+def taipei_rental_super_app(msg: str = ""):
+    houses, deals, sub_cnt = fetch_rental_data()
+    S = chr(47)
+    houses_json = json.dumps(houses, ensure_ascii=False)
+    deals_json = json.dumps(deals, ensure_ascii=False)
+    toast_html = '<div class="toast">🚨 已發布至雙北雲端雷達！系統已啟動 5 分鐘極速推播（每區精選10間）通知租客！</div>' if msg == "pushed" else ""
+
+    html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+    <title>🏠 雙北急件搶房雷達 · 專業頂級看房神器 Pro</title>
+    <style>
+      * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
+      body {{ margin: 0; padding: 0 0 88px 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: #F1F5F9; color: #0F172A; min-height: 100vh; }}
+      .topbar {{ background: linear-gradient(135deg, #064E3B, #047857); color: #FFF; padding: 14px 18px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 16px rgba(6, 78, 59, 0.25); }}
+      .topbar h1 {{ margin: 0; font-size: 16px; font-weight: 900; }}
+      .free-badge {{ background: #FDE68A; color: #92400E; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 20px; }}
+      .wrap {{ max-width: 560px; margin: 0 auto; padding: 14px; }}
+      .toast {{ background: #D1FAE5; border: 1px solid #059669; color: #065F46; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; margin-bottom: 12px; text-align: center; }}
+      .hero {{ background: linear-gradient(135deg, #064E3B, #0F766E); color: #FFF; border-radius: 20px; padding: 18px; margin-bottom: 14px; box-shadow: 0 10px 24px rgba(6, 78, 59, 0.2); }}
+      .card {{ background: #FFFFFF; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); border: 1px solid #E2E8F0; }}
+      .plat-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }}
+      .plat-btn {{ display: block; text-align: center; text-decoration: none; padding: 10px 6px; border-radius: 12px; font-size: 12px; font-weight: 900; border: 1px solid #CBD5E1; background: #F8FAFC; color: #0F172A; }}
+      .cond-box {{ background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 14px; padding: 12px; margin-top: 8px; }}
+      .cat-bar {{ display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }}
+      .cat-pill {{ white-space: nowrap; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; border: 1px solid #CBD5E1; background: #FFF; color: #334155; cursor: pointer; }}
+      .cat-pill.active {{ background: #047857; color: #FFF; border-color: #047857; }}
+      .rent-price {{ font-size: 21px; font-weight: 900; color: #DC2626; }}
+      .meter-box {{ background: #0F172A; color: #38BDF8; border-radius: 16px; padding: 16px; text-align: center; margin-top: 10px; }}
+      .btn-row {{ display: flex; gap: 8px; margin-top: 12px; }}
+      .btn {{ flex: 1; text-align: center; text-decoration: none; padding: 11px 8px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; border: none; }}
+      .btn-emerald {{ background: #047857; color: #FFF; }}
+      .btn-amber {{ background: linear-gradient(135deg, #F59E0B, #D97706); color: #FFF; }}
+      .btn-navy {{ background: #1E3A8A; color: #FFF; }}
+      .btn-light {{ background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }}
+      .field {{ width: 100%; background: #F8FAFC; border: 1px solid #CBD5E1; color: #0F172A; padding: 11px; border-radius: 12px; font-size: 14px; margin-top: 6px; }}
+      .check-item {{ display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed #E2E8F0; font-size: 14px; font-weight: 700; cursor: pointer; }}
+      .page {{ display: none; }}
+      .page.active {{ display: block; }}
+      .tabbar {{ position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-top: 1px solid #CBD5E1; display: flex; padding: 8px 4px 14px; z-index: 120; }}
+      .tab {{ flex: 1; text-align: center; color: #64748B; font-size: 11px; font-weight: 800; cursor: pointer; }}
+      .tab.active {{ color: #047857; }}
+      .tab-icon {{ font-size: 18px; display: block; margin-bottom: 2px; }}
+    </style></head><body>
+    <div class="topbar">
+      <h1>🏠 雙北急件搶房雷達 Pro</h1>
+      <span class="free-badge">⚡ {sub_cnt}人免費使用中</span>
+    </div>
     <div id="page-radar" class="page active"><div class="wrap">
       {toast_html}
       <div class="hero">
