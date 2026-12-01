@@ -85,7 +85,7 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/12.0", "Cookie": "over18=1"}
+        headers = {"User-Agent": "TaipeiRentalRadar/13.0", "Cookie": "over18=1"}
         curr_url = "https://ptt.cc"
         for page_idx in range(4):
             res = requests.get(curr_url, headers=headers, timeout=6)
@@ -116,6 +116,7 @@ def get_ptt_taipei_safe():
     PTT_CACHE["ts"] = now
     PTT_CACHE["items"] = items[:40]
     return PTT_CACHE["items"]
+
 def fetch_rental_data():
     ptt_list = get_ptt_taipei_safe()
     sheet_houses = []
@@ -160,7 +161,7 @@ def root():
                 "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "屋主/轉租單一物件內頁"),
                 "tag": p.get("tag", ""), "url": p.get("url", "https://ptt.cc")
             })
-    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 12.0"}
+    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 13.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
@@ -173,6 +174,12 @@ async def web_house_add(
         "rent": rent.strip(), "spec": spec.strip(), "tag": tag.strip(), "url": target_url
     })
     return RedirectResponse(url="/rental_app?msg=pushed", status_code=303)
+
+@app.get("/go")
+def go_external(kw: str = "雙北 獨立套房 台電"):
+    clean_kw = re.sub(r'[/｜|（）()・]', ' ', kw).strip() or "雙北 獨立套房 台電"
+    q = urllib.parse.quote("site" + chr(58) + "://591.com.tw/home " + clean_kw)
+    return RedirectResponse(url="https://google.com" + q, status_code=302)
 @app.get("/rental_app", response_class=HTMLResponse)
 def taipei_rental_super_app(msg: str = ""):
     houses, deals, sub_cnt = fetch_rental_data()
@@ -226,7 +233,7 @@ def taipei_rental_super_app(msg: str = ""):
       <div class="hero">
         <div style="font-size:12px;color:#FDE68A;font-weight:900;">⚡ 急件搶房通行證 · 全功能免費開放中</div>
         <div style="font-size:18px;font-weight:900;margin-top:6px;line-height:1.4;">雙北跨 5 大平台聚合導流，好物件上架 5 分鐘內每區精選推播 10 間！</div>
-        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 自動喚醒手機瀏覽器直達 591 單一物件與 PTT 原文</div>
+        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 強制喚醒 Safari / Chrome 秒開 591 單一物件內頁</div>
       </div>
 
       <div class="card">
@@ -390,8 +397,7 @@ def taipei_rental_super_app(msg: str = ""):
       function toExtUrl(u, kw) {{
         const cleanKw = (kw || '雙北 獨立套房 台電').replace(/[/｜|（）()・]/g, ' ').trim();
         if (!u || !u.startsWith('http') || u.includes('google.com')) {{
-          const q = encodeURIComponent('site' + String.fromCharCode(58) + '://591.com.tw/home ' + cleanKw);
-          return 'https://google.com' + q + '&openExternalBrowser=1';
+          return '{RENDER_BASE_URL}/go?kw=' + encodeURIComponent(cleanKw) + '&openExternalBrowser=1';
         }}
         return u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
       }}
@@ -595,10 +601,9 @@ def taipei_rental_super_app(msg: str = ""):
     </script></body></html>"""
     return HTMLResponse(content=html)
 def append_ext_browser(u: str, kw: str = "") -> str:
-    clean_kw = re.sub(r'[/｜|（）()・]', ' ', kw).strip() or "雙北 獨立套房 台電"
     if not u or not u.startswith("http") or "google.com" in u:
-        q = urllib.parse.quote("site" + chr(58) + "://591.com.tw/home " + clean_kw)
-        return "https://google.com" + q + "&openExternalBrowser=1"
+        q_kw = urllib.parse.quote(kw or "雙北 獨立套房 台電")
+        return f"{RENDER_BASE_URL}/go?kw={q_kw}&openExternalBrowser=1"
     if "openExternalBrowser=1" not in u:
         return u + ("&" if "?" in u else "?") + "openExternalBrowser=1"
     return u
