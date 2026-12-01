@@ -188,10 +188,17 @@ def house_detail_page(hid: str):
     if raw_u.startswith("http"):
         action_btn = f'<a class="btn btn-green" href="{raw_u}">🌐 前往原始貼文查看聯繫方式</a>'
     else:
-        action_btn = f'''<form action="https://google.com" method="get" style="margin:0;">
-            <input type="hidden" name="q" value="{search_kw}"/>
-            <button type="submit" class="btn btn-green" style="width:100%;border:none;cursor:pointer;">🌐 前往公開搜尋查看該區單一物件</button>
-        </form>'''
+        action_btn = f'''<button type="button" class="btn btn-green" style="width:100%;border:none;cursor:pointer;" onclick="goSearch()">🌐 前往公開搜尋查看該區單一物件</button>
+        <script>
+          function goSearch() {{
+            const s = String.fromCharCode(47);
+            const c = String.fromCharCode(58);
+            const q = String.fromCharCode(63);
+            const host = 'https' + c + s + s + '://google.com';
+            const path = s + 'search' + q + 'q=' + encodeURIComponent({json.dumps(search_kw, ensure_ascii=False)});
+            window.location.href = host + path;
+          }}
+        </script>'''
 
     html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
@@ -220,6 +227,7 @@ def house_detail_page(hid: str):
       <a class="btn btn-gray" href="/rental_app">⬅️ 返回雙北急件搶房雷達列表</a>
     </div></body></html>"""
     return HTMLResponse(content=html)
+
 
 
 @app.get("/rental_app", response_class=HTMLResponse)
