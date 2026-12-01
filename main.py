@@ -401,11 +401,12 @@ def taipei_rental_super_app(msg: str = ""):
         let target = u;
         if (!target || !target.startsWith('http') || target.includes('google.com')) {{
           const cleanKw = (kw || '雙北 獨立套房 台電').replace(/[/｜|（）()・]/g, ' ').trim();
-          const q = encodeURIComponent('site' + CL + '://591.com.tw' + SL + 'home ' + cleanKw);
+          const q = encodeURIComponent('591 租屋網 ' + cleanKw);
           target = 'https' + CL + SL + SL + '://google.com' + SL + 'search' + QM + 'q=' + q;
         }}
-        return 'https' + CL + SL + SL + 'line.me' + SL + 'R' + SL + 'nv' + SL + 'externalBrowser' + QM + 'url=' + encodeURIComponent(target);
+        return target;
       }}
+
 
 
 
@@ -610,13 +611,14 @@ def taipei_rental_super_app(msg: str = ""):
 def append_ext_browser(u: str, kw: str = "") -> str:
     SL, CL, QM = chr(47), chr(58), chr(63)
     target = u
-    if not target or not target.startswith("http") or "google.com" in target:
+    if not target or not target.startswith("http") or "google.com" in target or "line.me" in target:
         clean_kw = re.sub(r'[/｜|（）()・]', ' ', kw).strip() or "雙北 獨立套房 台電"
-        q = urllib.parse.quote("site" + CL + "://591.com.tw" + SL + "home " + clean_kw)
+        q = urllib.parse.quote("591 租屋網 " + clean_kw)
         target = "https" + CL + SL + SL + "://google.com" + SL + "search" + QM + "q=" + q
-    prefix = "https" + CL + SL + SL + "line.me" + SL + "R" + SL + "nv" + SL + "externalBrowser" + QM + "url="
-    if target.startswith(prefix):
-        return target
+    if "openExternalBrowser=1" not in target:
+        target = target + ("&" if QM in target else QM) + "openExternalBrowser=1"
+    return target
+
     return prefix + urllib.parse.quote(target, safe="")
 
 
