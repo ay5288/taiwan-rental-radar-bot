@@ -71,7 +71,7 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/6.0 (https://onrender.com)", "Cookie": "over18=1"}
+        headers = {"User-Agent": "TaipeiRentalRadar/7.0 (https://onrender.com)", "Cookie": "over18=1"}
         res = requests.get("https://ptt.cc", headers=headers, timeout=6)
         blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', res.text, re.S)
         for idx, blk in enumerate(reversed(blocks)):
@@ -106,10 +106,16 @@ def fetch_rental_data():
         data = r.json()
         if data.get("status") == "ok":
             for h in data.get("houses", []):
+                title_str = str(h.get("title", ""))
+                if "," in title_str and title_str.startswith("H0"):
+                    continue
                 raw_u = str(h.get("url", "")).strip()
                 m_u = re.search(r'(https?://[^\s,，"\']+)', raw_u)
-                h["url"] = m_u.group(1) if m_u else "https://591.com.tw"
-                h["tag"] = run_ai_anti_trap(str(h.get("title", "")), str(h.get("tag", "")))
+                clean_u = m_u.group(1) if m_u else "https://591.com.tw"
+                if clean_u in ["https://591.com.tw", "https://591.com.tw", "https://591.com.tw"]:
+                    clean_u = "https://591.com.tw"
+                h["url"] = clean_u
+                h["tag"] = run_ai_anti_trap(title_str, str(h.get("tag", "")))
                 h["is_dup"] = False
                 sheet_houses.append(h)
             if data.get("deals"):
@@ -136,7 +142,7 @@ def root():
                 "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "PTT 公開原文直達"),
                 "tag": p.get("tag", ""), "url": p.get("url", "https://ptt.cc")
             })
-    return {"status": "Online", "service": "Taipei & New Taipei 10-Listing 5-Min Radar Pro 6.0"}
+    return {"status": "Online", "service": "Taipei & New Taipei 10-Listing 5-Min Radar Pro 7.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
@@ -459,7 +465,7 @@ def taipei_rental_super_app(msg: str = ""):
             <div style="font-size:12px;font-weight:800;margin-top:6px;">🤖 AI防雷：${{h.tag}}</div>
             <div style="margin-top:8px;"><span class="rent-price">${{rentStr}}</span></div>
             <div class="btn-row">
-              <a class="btn btn-emerald" href="${{toExtUrl(h.url)}}">👉 用瀏覽器打開原物件網頁</a>
+              <a class="btn btn-emerald" href="${{toExtUrl(h.url)}}">👉 用瀏覽器打開原物件</a>
             </div>
           </div>`;
         }}).join('');
@@ -622,7 +628,7 @@ def make_rental_carousel_card():
         footer=BoxComponent(layout="vertical", spacing="sm", background_color="#FFFFFF", contents=[
             ButtonComponent(style="primary", color="#047857", height="sm", action=URIAction(label="🎫 免費設定3組條件 ＆ 看房黑科技", uri=app_uri)),
             BoxComponent(layout="horizontal", spacing="sm", contents=[
-                ButtonComponent(style="primary", color="#D97706", height="sm", action=URIAction(label="👉 打開原物件網頁", uri=h_url)),
+                ButtonComponent(style="primary", color="#D97706", height="sm", action=URIAction(label="👉 用瀏覽器打開原物件", uri=h_url)),
                 ButtonComponent(style="secondary", height="sm", action=MessageAction(label="📡 精選10間", text="最新好房"))
             ]),
             BoxComponent(layout="horizontal", spacing="sm", contents=[
@@ -716,7 +722,7 @@ def on_text(event):
             lines = ["📡【雙北跨 5 大平台・最新精選 10 間物件】"]
             for idx, h in enumerate(houses[:10], 1):
                 ext_u = append_ext_browser(h.get("url", ""))
-                lines.append(f"\n{idx}. [{h.get('source','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件網頁：{ext_u}")
+                lines.append(f"\n{idx}. [{h.get('source','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
             lines.append(f"\n🎫 免費設定 3 組捷運線搶先通知 ＆ 看房工具箱：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
@@ -726,7 +732,7 @@ def on_text(event):
             lines = [f"🔍 為您找到雙北「{txt}」最新精選物件（最多 10 間）："]
             for idx, h in enumerate(matched[:10], 1):
                 ext_u = append_ext_browser(h.get("url", ""))
-                lines.append(f"\n{idx}. {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件網頁：{ext_u}")
+                lines.append(f"\n{idx}. {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
             lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
