@@ -1,4 +1,4 @@
-import os, re, json, random, datetime, urllib.parse, requests
+import os, re, json, datetime, urllib.parse, requests
 from fastapi import FastAPI, Request, HTTPException, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 from linebot import LineBotApi, WebhookHandler
@@ -30,26 +30,26 @@ TAIPEI_ZONES = ["台北", "臺北", "中山", "大安", "信義", "內湖", "士
 ALL_ZONES = NEW_TAIPEI_ZONES + TAIPEI_ZONES
 
 FALLBACK_HOUSES = [
-    {"id": "NT01", "source": "591單一物件直達", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房（點看單一物件內頁）", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "", "is_dup": False},
-    {"id": "NT02", "source": "591單一物件直達", "area": "新北新莊/頭前庄", "title": "新莊副都心・頭前庄站｜獨洗曬採光電梯套房（點看單一物件內頁）", "rent": "14800", "spec": "9~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近捷運", "url": "", "is_dup": False},
-    {"id": "NT03", "source": "591單一物件直達", "area": "新北板橋/新埔", "title": "板橋・新埔・江子翠｜板南線一站進北市套房（點看單一物件內頁）", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢獨洗曬", "url": "", "is_dup": False},
-    {"id": "NT04", "source": "591單一物件直達", "area": "新北中和/景安", "title": "中和景安・南勢角捷運圈｜高CP值通勤族套房（點看單一物件內頁）", "rent": "13800", "spec": "8~10坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢生活機能強", "url": "", "is_dup": False},
-    {"id": "NT05", "source": "591單一物件直達", "area": "新北永和/頂溪", "title": "永和頂溪・永安市場站｜過橋即達古亭公館套房（點看單一物件內頁）", "rent": "14500", "spec": "8~10坪 / 獨立套房", "tag": "🟢近捷運 🟢台電計費 🟢屋主自租", "url": "", "is_dup": False},
-    {"id": "NT06", "source": "591單一物件直達", "area": "新北三重/台北橋", "title": "三重台北橋・菜寮站｜中和新蘆線直達北市套房（點看單一物件內頁）", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近捷運", "url": "", "is_dup": False},
-    {"id": "NT07", "source": "591單一物件直達", "area": "新北蘆洲/徐匯中學", "title": "蘆洲徐匯中學・三民高中站｜大空間陽台套房（點看單一物件內頁）", "rent": "13000", "spec": "9~12坪 / 獨立套房", "tag": "🟢獨洗曬 🟢台電計費 🟢可租補", "url": "", "is_dup": False},
-    {"id": "NT08", "source": "591單一物件直達", "area": "新北新店/大坪林", "title": "新店大坪林・七張站｜松山新店線電梯套房（點看單一物件內頁）", "rent": "15000", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "", "is_dup": False},
-    {"id": "NT09", "source": "591單一物件直達", "area": "新北土城/海山", "title": "土城海山・亞東醫院站｜板南線科技園區套房（點看單一物件內頁）", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢近板南線 🟢免管理費", "url": "", "is_dup": False},
-    {"id": "NT10", "source": "591單一物件直達", "area": "新北淡水/竹圍", "title": "淡水竹圍・紅樹林站｜景觀陽台大坪數套房（點看單一物件內頁）", "rent": "11500", "spec": "10~14坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢獨洗曬", "url": "", "is_dup": False},
-    {"id": "TP01", "source": "591單一物件直達", "area": "台北中山/雙連", "title": "台北市中山區・中山雙連松江南京電梯套房（點看單一物件內頁）", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "", "is_dup": False},
-    {"id": "TP02", "source": "591單一物件直達", "area": "台北大安/古亭", "title": "台北市大安區・古亭台電大樓文教靜巷套房（點看單一物件內頁）", "rent": "19500", "spec": "7~10坪 / 獨立套房", "tag": "🟢台電計費 🟢近捷運 🟢可申請租補", "url": "", "is_dup": False},
-    {"id": "TP03", "source": "591單一物件直達", "area": "台北內湖/港墘", "title": "台北市內湖區・港墘西湖站內科步行套房（點看單一物件內頁）", "rent": "17500", "spec": "8~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近內科", "url": "", "is_dup": False},
-    {"id": "TP04", "source": "591單一物件直達", "area": "台北信義/永春", "title": "台北市信義區・永春後山埤站機能滿分套房（點看單一物件內頁）", "rent": "18800", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢台電計費", "url": "", "is_dup": False},
-    {"id": "TP05", "source": "591單一物件直達", "area": "台北松山/南京三民", "title": "台北市松山區・南京三民小巨蛋質感套房（點看單一物件內頁）", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟢獨洗曬", "url": "", "is_dup": False},
-    {"id": "TP06", "source": "591單一物件直達", "area": "台北士林/劍潭", "title": "台北市士林區・劍潭士林站夜市採光套房（點看單一物件內頁）", "rent": "16500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近淡水線", "url": "", "is_dup": False},
-    {"id": "TP07", "source": "591單一物件直達", "area": "台北北投/石牌", "title": "台北市北投區・石牌明德站榮總陽台套房（點看單一物件內頁）", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢可租補", "url": "", "is_dup": False},
-    {"id": "TP08", "source": "591單一物件直達", "area": "台北文山/景美", "title": "台北市文山區・景美萬隆站世新政大套房（點看單一物件內頁）", "rent": "14500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "", "is_dup": False},
-    {"id": "TP09", "source": "591單一物件直達", "area": "台北南港/昆陽", "title": "台北市南港區・昆陽南軟園區通勤套房（點看單一物件內頁）", "rent": "17000", "spec": "8~12坪 / 電梯套房", "tag": "🟢近板南線 🟢台電計費 🟢可租補", "url": "", "is_dup": False},
-    {"id": "TP10", "source": "591單一物件直達", "area": "台北中正/萬華", "title": "台北市中正萬華・西門善導寺雙捷運套房（點看單一物件內頁）", "rent": "16800", "spec": "8~10坪 / 獨立套房", "tag": "🟢近雙捷運 🟢可申請租補 🟢台電計費", "url": "", "is_dup": False}
+    {"id": "NT01", "source": "591單一物件直達", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "", "is_dup": False},
+    {"id": "NT02", "source": "591單一物件直達", "area": "新北新莊/頭前庄", "title": "新莊副都心・頭前庄站｜獨洗曬採光電梯套房", "rent": "14800", "spec": "9~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近捷運", "url": "", "is_dup": False},
+    {"id": "NT03", "source": "591單一物件直達", "area": "新北板橋/新埔", "title": "板橋・新埔・江子翠｜板南線一站進北市套房", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢獨洗曬", "url": "", "is_dup": False},
+    {"id": "NT04", "source": "591單一物件直達", "area": "新北中和/景安", "title": "中和景安・南勢角捷運圈｜高CP值通勤族套房", "rent": "13800", "spec": "8~10坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢生活機能強", "url": "", "is_dup": False},
+    {"id": "NT05", "source": "591單一物件直達", "area": "新北永和/頂溪", "title": "永和頂溪・永安市場站｜過橋即達古亭公館套房", "rent": "14500", "spec": "8~10坪 / 獨立套房", "tag": "🟢近捷運 🟢台電計費 🟢屋主自租", "url": "", "is_dup": False},
+    {"id": "NT06", "source": "591單一物件直達", "area": "新北三重/台北橋", "title": "三重台北橋・菜寮站｜中和新蘆線直達北市套房", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近捷運", "url": "", "is_dup": False},
+    {"id": "NT07", "source": "591單一物件直達", "area": "新北蘆洲/徐匯中學", "title": "蘆洲徐匯中學・三民高中站｜大空間陽台套房", "rent": "13000", "spec": "9~12坪 / 獨立套房", "tag": "🟢獨洗曬 🟢台電計費 🟢可租補", "url": "", "is_dup": False},
+    {"id": "NT08", "source": "591單一物件直達", "area": "新北新店/大坪林", "title": "新店大坪林・七張站｜松山新店線電梯套房", "rent": "15000", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "", "is_dup": False},
+    {"id": "NT09", "source": "591單一物件直達", "area": "新北土城/海山", "title": "土城海山・亞東醫院站｜板南線科技園區套房", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢近板南線 🟢免管理費", "url": "", "is_dup": False},
+    {"id": "NT10", "source": "591單一物件直達", "area": "新北淡水/竹圍", "title": "淡水竹圍・紅樹林站｜景觀陽台大坪數套房", "rent": "11500", "spec": "10~14坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢獨洗曬", "url": "", "is_dup": False},
+    {"id": "TP01", "source": "591單一物件直達", "area": "台北中山/雙連", "title": "台北市中山區・中山雙連松江南京電梯套房", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "", "is_dup": False},
+    {"id": "TP02", "source": "591單一物件直達", "area": "台北大安/古亭", "title": "台北市大安區・古亭台電大樓文教靜巷套房", "rent": "19500", "spec": "7~10坪 / 獨立套房", "tag": "🟢台電計費 🟢近捷運 🟢可申請租補", "url": "", "is_dup": False},
+    {"id": "TP03", "source": "591單一物件直達", "area": "台北內湖/港墘", "title": "台北市內湖區・港墘西湖站內科步行套房", "rent": "17500", "spec": "8~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近內科", "url": "", "is_dup": False},
+    {"id": "TP04", "source": "591單一物件直達", "area": "台北信義/永春", "title": "台北市信義區・永春後山埤站機能滿分套房", "rent": "18800", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢台電計費", "url": "", "is_dup": False},
+    {"id": "TP05", "source": "591單一物件直達", "area": "台北松山/南京三民", "title": "台北市松山區・南京三民小巨蛋質感套房", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟢獨洗曬", "url": "", "is_dup": False},
+    {"id": "TP06", "source": "591單一物件直達", "area": "台北士林/劍潭", "title": "台北市士林區・劍潭士林站夜市採光套房", "rent": "16500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近淡水線", "url": "", "is_dup": False},
+    {"id": "TP07", "source": "591單一物件直達", "area": "台北北投/石牌", "title": "台北市北投區・石牌明德站榮總陽台套房", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢可租補", "url": "", "is_dup": False},
+    {"id": "TP08", "source": "591單一物件直達", "area": "台北文山/景美", "title": "台北市文山區・景美萬隆站世新政大套房", "rent": "14500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "", "is_dup": False},
+    {"id": "TP09", "source": "591單一物件直達", "area": "台北南港/昆陽", "title": "台北市南港區・昆陽南軟園區通勤套房", "rent": "17000", "spec": "8~12坪 / 電梯套房", "tag": "🟢近板南線 🟢台電計費 🟢可租補", "url": "", "is_dup": False},
+    {"id": "TP10", "source": "591單一物件直達", "area": "台北中正/萬華", "title": "台北市中正萬華・西門善導寺雙捷運套房", "rent": "16800", "spec": "8~10坪 / 獨立套房", "tag": "🟢近雙捷運 🟢可申請租補 🟢台電計費", "url": "", "is_dup": False}
 ]
 FALLBACK_DEALS = [
     {"id": "G01", "cat": "除濕家電", "title": "一級能效 12L 靜音除濕機（雙北盆地潮濕防壁癌神器）", "orig_price": "7990", "sale_price": "5490", "code": "DRY5490", "url": HOME_AFFILIATE_URL, "desc": "雙北租屋必備，一級能效還可申請政府節能退稅"},
@@ -61,29 +61,19 @@ FALLBACK_DEALS = [
 def run_ai_anti_trap(title: str, raw_tag: str = "") -> str:
     txt = f"{title} {raw_tag}"
     tags = []
-    if any(w in txt for w in ["頂加", "頂樓加蓋"]):
-        tags.append("🔴頂樓加蓋警告")
-    if any(w in txt for w in ["地下室", "B1", "b1"]):
-        tags.append("🔴地下室警告")
-    if any(w in txt for w in ["無窗", "無對外窗"]):
-        tags.append("🔴無對外窗")
-    if any(w in txt for w in ["一度6", "一度7"]):
-        tags.append("🔴高電費警告")
-    if any(w in txt for w in ["台電", "臺電"]):
-        tags.append("🟢台電計費")
-    if any(w in txt for w in ["租補", "補助"]):
-        tags.append("🟢可申請租補")
-    if any(w in txt for w in ["自租", "免仲", "屋主"]):
-        tags.append("🟢屋主自租免仲")
-    if "獨洗" in txt:
-        tags.append("🟢獨洗曬")
+    if any(w in txt for w in ["頂加", "頂樓加蓋"]): tags.append("🔴頂樓加蓋警告")
+    if any(w in txt for w in ["地下室", "B1", "b1"]): tags.append("🔴地下室警告")
+    if any(w in txt for w in ["無窗", "無對外窗"]): tags.append("🔴無對外窗")
+    if any(w in txt for w in ["一度6", "一度7"]): tags.append("🔴高電費警告")
+    if any(w in txt for w in ["台電", "臺電"]): tags.append("🟢台電計費")
+    if any(w in txt for w in ["租補", "補助"]): tags.append("🟢可申請租補")
+    if any(w in txt for w in ["自租", "免仲", "屋主"]): tags.append("🟢屋主自租免仲")
+    if "獨洗" in txt: tags.append("🟢獨洗曬")
     return " ".join(tags) if tags else (raw_tag or "🟡現場請確認電費與租補")
 
 def detect_city_prefix(txt: str) -> str:
-    if any(z in txt for z in NEW_TAIPEI_ZONES):
-        return "新北"
-    if any(z in txt for z in TAIPEI_ZONES):
-        return "台北"
+    if any(z in txt for z in NEW_TAIPEI_ZONES): return "新北"
+    if any(z in txt for z in TAIPEI_ZONES): return "台北"
     return "雙北"
 
 PTT_CACHE = {"ts": 0, "items": []}
@@ -95,7 +85,7 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/11.0 (https://onrender.com)", "Cookie": "over18=1"}
+        headers = {"User-Agent": "TaipeiRentalRadar/12.0", "Cookie": "over18=1"}
         curr_url = "https://ptt.cc"
         for page_idx in range(4):
             res = requests.get(curr_url, headers=headers, timeout=6)
@@ -119,15 +109,13 @@ def get_ptt_taipei_safe():
                             "tag": run_ai_anti_trap(title), "url": "https://ptt.cc" + href, "is_dup": is_dup
                         })
             m_prev = re.search(r'<a class="btn wide" href="(/bbs/Rent_apart/index\d+\.html)">&lsaquo; 上頁</a>', res.text)
-            if not m_prev:
-                break
+            if not m_prev: break
             curr_url = "https://ptt.cc" + m_prev.group(1)
     except Exception:
         pass
     PTT_CACHE["ts"] = now
     PTT_CACHE["items"] = items[:40]
     return PTT_CACHE["items"]
-
 def fetch_rental_data():
     ptt_list = get_ptt_taipei_safe()
     sheet_houses = []
@@ -139,8 +127,7 @@ def fetch_rental_data():
         if data.get("status") == "ok":
             for h in data.get("houses", []):
                 title_str = str(h.get("title", ""))
-                if "," in title_str and title_str.startswith("H0"):
-                    continue
+                if "," in title_str and title_str.startswith("H0"): continue
                 raw_u = str(h.get("url", "")).strip()
                 m_u = re.search(r'(https?://[^\s,，"\']+)', raw_u)
                 clean_u = m_u.group(1) if m_u else ""
@@ -150,8 +137,7 @@ def fetch_rental_data():
                 h["tag"] = run_ai_anti_trap(title_str, str(h.get("tag", "")))
                 h["is_dup"] = False
                 sheet_houses.append(h)
-            if data.get("deals"):
-                deals = data["deals"]
+            if data.get("deals"): deals = data["deals"]
             sub_cnt = int(data.get("sub_count", 216))
     except Exception:
         pass
@@ -174,7 +160,7 @@ def root():
                 "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "屋主/轉租單一物件內頁"),
                 "tag": p.get("tag", ""), "url": p.get("url", "https://ptt.cc")
             })
-    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 11.0"}
+    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 12.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
@@ -240,7 +226,7 @@ def taipei_rental_super_app(msg: str = ""):
       <div class="hero">
         <div style="font-size:12px;color:#FDE68A;font-weight:900;">⚡ 急件搶房通行證 · 全功能免費開放中</div>
         <div style="font-size:18px;font-weight:900;margin-top:6px;line-height:1.4;">雙北跨 5 大平台聚合導流，好物件上架 5 分鐘內每區精選推播 10 間！</div>
-        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 精準鎖定該區 591 單一物件內頁與 PTT 原文</div>
+        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 自動喚醒手機瀏覽器直達 591 單一物件與 PTT 原文</div>
       </div>
 
       <div class="card">
@@ -344,6 +330,58 @@ def taipei_rental_super_app(msg: str = ""):
         <div id="inspect-list" style="margin-top:8px;"></div>
       </div>
     </div></div>
+
+    <div id="page-calc" class="page"><div class="wrap">
+      <div class="card">
+        <div style="font-size:16px;font-weight:900;color:#064E3B;">⚡ 台電電費價差 ＆ 300 億租金補貼試算機</div>
+        <div style="font-size:12px;color:#475569;margin-top:4px;">雙北租屋族必算：比較房東收費與台電實收的真實價差</div>
+        <select id="subsidy-city" class="field" onchange="calcRentalCost()">
+          <option value="5000">📍 台北市單身青年（租補約 3,000～5,000 元/月）</option>
+          <option value="4000" selected>📍 新北市單身青年（租補約 2,400～4,000 元/月）</option>
+          <option value="0">❌ 不申請租金補貼</option>
+        </select>
+        <input id="rent-in" type="number" class="field" placeholder="月租金（如 14500）" value="14500" oninput="calcRentalCost()"/>
+        <div style="display:flex;gap:8px;">
+          <input id="kwh-in" type="number" class="field" placeholder="每月用電度數（如 350）" value="350" oninput="calcRentalCost()"/>
+          <input id="rate-in" type="number" step="0.1" class="field" placeholder="房東一度電收幾元（如 5.5）" value="5.5" oninput="calcRentalCost()"/>
+        </div>
+        <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:14px;padding:14px;margin-top:12px;">
+          <div style="font-size:12px;color:#065F46;font-weight:800;">扣掉租金補貼後・每月真實居住總支出</div>
+          <div id="real-cost" style="font-size:26px;font-weight:900;color:#DC2626;margin-top:4px;">NT$ 12,425 / 月</div>
+          <div id="elec-diff" style="font-size:12px;color:#047857;font-weight:800;margin-top:6px;">計算中...</div>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid #047857;">
+        <div style="font-size:15px;font-weight:900;color:#064E3B;">🚀 屋主自租／急件房源發布（5 分鐘內自動推播雙北租客）</div>
+        <form action="{S}api{S}house_add" method="post">
+          <input name="area" class="field" placeholder="捷運站或區域（如：新北五股/機捷泰山、台北中山）" value="新北五股/機捷泰山" required/>
+          <input name="title" class="field" placeholder="物件標題（寫入「台電、可租補、獨洗曬」自動標綠）" required/>
+          <div style="display:flex;gap:8px;">
+            <input name="rent" type="number" class="field" placeholder="月租金" value="14000" required/>
+            <input name="spec" class="field" placeholder="坪數房型" value="9坪 / 獨立套房"/>
+          </div>
+          <input name="tag" class="field" placeholder="特色標籤（如：台電計費・可租補・屋主自租）" value="台電計費・可租補"/>
+          <input name="url" class="field" placeholder="原物件網址（留空則自動鎖定該區 591 單一物件內頁）" value=""/>
+          <button type="submit" class="btn btn-emerald" style="width:100%;margin-top:10px;">⚡ 立即上架並推播通知租客</button>
+        </form>
+      </div>
+    </div></div>
+
+    <div id="page-deals" class="page"><div class="wrap">
+      <div class="hero" style="background:linear-gradient(135deg, #1E3A8A, #1D4ED8);">
+        <div style="font-size:12px;color:#FDE047;font-weight:900;">🛋️ 雙北搬家入厝神券館 · 一鍵複製折扣碼</div>
+        <div style="font-size:17px;font-weight:900;margin-top:6px;">除濕機、捲包獨立筒床墊、光纖網路、免釘收納現折優惠！</div>
+      </div>
+      <div id="deals-box"></div>
+    </div></div>
+
+    <div class="tabbar">
+      <div class="tab active" onclick="switchTab('radar', this)"><span class="tab-icon">📡</span>雙北雷達</div>
+      <div class="tab" onclick="switchTab('tools', this)"><span class="tab-icon">🎙️</span>看房黑科技</div>
+      <div class="tab" onclick="switchTab('calc', this)"><span class="tab-icon">⚡</span>電費租補</div>
+      <div class="tab" onclick="switchTab('deals', this)"><span class="tab-icon">🛋️</span>入厝神券</div>
+    </div>
     <script>
       const HOUSES = {houses_json};
       const DEALS = {deals_json};
@@ -353,9 +391,9 @@ def taipei_rental_super_app(msg: str = ""):
         const cleanKw = (kw || '雙北 獨立套房 台電').replace(/[/｜|（）()・]/g, ' ').trim();
         if (!u || !u.startsWith('http') || u.includes('google.com')) {{
           const q = encodeURIComponent('site' + String.fromCharCode(58) + '://591.com.tw/home ' + cleanKw);
-          return 'https://google.com' + q;
+          return 'https://google.com' + q + '&openExternalBrowser=1';
         }}
-        return u;
+        return u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
       }}
 
       const PLAT_LINKS = {{
@@ -458,18 +496,15 @@ def taipei_rental_super_app(msg: str = ""):
         const btn = document.getElementById('mic-btn');
         if (micStream) {{
           micStream.getTracks().forEach(t => t.stop());
-          micStream = null;
-          clearInterval(micTimer);
-          btn.innerText = '🎤 啟動現場分貝實測';
-          return;
+          micStream = null; clearInterval(micTimer);
+          btn.innerText = '🎤 啟動現場分貝實測'; return;
         }}
         try {{
           micStream = await navigator.mediaDevices.getUserMedia({{ audio: true }});
           const ctx = new (window.AudioContext || window.webkitAudioContext)();
           const src = ctx.createMediaStreamSource(micStream);
           const analyser = ctx.createAnalyser();
-          analyser.fftSize = 256;
-          src.connect(analyser);
+          analyser.fftSize = 256; src.connect(analyser);
           const data = new Uint8Array(analyser.frequencyBinCount);
           btn.innerText = '⏹️ 停止分貝檢測';
           micTimer = setInterval(() => {{
@@ -479,9 +514,7 @@ def taipei_rental_super_app(msg: str = ""):
             document.getElementById('db-val').innerText = db + ' dB';
             document.getElementById('db-advice').innerText = db <= 50 ? '🟢 環境極度安靜（圖書館等級）' : (db <= 65 ? '🟡 一般生活音量（建議確認氣密窗）' : '🔴 噪音偏高警告（鄰近大馬路或施工）');
           }}, 300);
-        }} catch (e) {{
-          alert('請允許瀏覽器使用麥克風權限即可進行現場分貝實測！');
-        }}
+        }} catch (e) {{ alert('請允許瀏覽器使用麥克風權限即可進行現場分貝實測！'); }}
       }}
 
       function startCompass() {{
@@ -496,22 +529,20 @@ def taipei_rental_super_app(msg: str = ""):
             else if (deg >= 225 && deg < 315) dir = '🔴 朝西（下午西曬強烈，冷氣電費較高）';
             document.getElementById('dir-advice').innerText = dir;
           }});
-        }} else {{
-          alert('您的裝置不支援電子羅盤感測器');
-        }}
+        }} else {{ alert('您的裝置不支援電子羅盤感測器'); }}
       }}
 
       function scanContract() {{
         const txt = document.getElementById('contract-in').value.trim();
         if (!txt) return;
         let warns = [];
-        if (txt.includes('補助') || txt.includes('租補')) warns.push('🚫【違法無效條款】依內政部住宅租賃定型化契約應記載及不得記載事項，房東不得禁止房客申請政府租金補貼，該約定依法無效！');
-        if (txt.includes('報稅') || txt.includes('稅金')) warns.push('🚫【違法無效條款】房東不得約定租賃所得稅由房客負擔，或禁止房客申報租金支出扣抵所得稅！');
+        if (txt.includes('補助') || txt.includes('租補')) warns.push('🚫【違法無效條款】依內政部住宅租賃定型化契約，房東不得禁止房客申請租金補貼，該約定依法無效！');
+        if (txt.includes('報稅') || txt.includes('稅金')) warns.push('🚫【違法無效條款】房東不得約定租賃所得稅由房客負擔，或禁止申報租金扣抵所得稅！');
         if (txt.includes('戶籍') || txt.includes('遷入')) warns.push('🚫【違法無效條款】房東不得限制房客遷入戶籍！');
-        if (txt.includes('3個月') || txt.includes('三個月') || txt.includes('沒收全部押金')) warns.push('⚠️【違約金過高警告】法定提前終止租約違約金最高不得超過「1個月租金」，且押金最高不得超過「2個月租金」！');
+        if (txt.includes('3個月') || txt.includes('三個月') || txt.includes('沒收全部押金')) warns.push('⚠️【違約金過高警告】法定提前終止租約違約金最高不得超過「1個月租金」，押金最高不得超過「2個月租金」！');
         document.getElementById('contract-res').innerHTML = warns.length > 0
           ? '<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;padding:12px;border-radius:12px;">' + warns.join('<br><br>') + '</div>'
-          : '<div style="background:#ECFDF5;border:1px solid #86EFAC;color:#065F46;padding:12px;border-radius:12px;">✅ 未檢出明顯違反內政部定型化契約紅線條款（簽約前仍請核對水電費率與修繕責任）。</div>';
+          : '<div style="background:#ECFDF5;border:1px solid #86EFAC;color:#065F46;padding:12px;border-radius:12px;">✅ 未檢出明顯違反內政部定型化契約紅線條款。</div>';
       }}
 
       function renderInspect() {{
@@ -520,17 +551,14 @@ def taipei_rental_super_app(msg: str = ""):
         document.getElementById('inspect-list').innerHTML = INSPECT_ITEMS.map((t, i) => {{
           const ok = saved.includes(i);
           return `<div class="check-item" onclick="toggleInspect(${{i}})" style="color:${{ok ? '#059669' : '#0F172A'}};">
-            <input type="checkbox" ${{ok ? 'checked' : ''}} style="width:18px;height:18px;"/>
-            <span>${{t}}</span>
-          </div>`;
+            <input type="checkbox" ${{ok ? 'checked' : ''}} style="width:18px;height:18px;"/><span>${{t}}</span></div>`;
         }}).join('');
       }}
 
       function toggleInspect(i) {{
         let saved = JSON.parse(localStorage.getItem('tp_inspect_v1') || '[]');
         saved = saved.includes(i) ? saved.filter(x => x !== i) : [...saved, i];
-        localStorage.setItem('tp_inspect_v1', JSON.stringify(saved));
-        renderInspect();
+        localStorage.setItem('tp_inspect_v1', JSON.stringify(saved)); renderInspect();
       }}
 
       function calcRentalCost() {{
@@ -558,9 +586,7 @@ def taipei_rental_super_app(msg: str = ""):
           <div style="font-size:16px;font-weight:900;margin-top:8px;">${{d.title}}</div>
           <div style="font-size:12px;color:#475569;margin-top:4px;">${{d.desc}}</div>
           <div style="margin-top:8px;"><span class="rent-price">NT$ ${{d.sale_price}}</span> <span style="font-size:12px;color:#94A3B8;text-decoration:line-through;">原價 $${{d.orig_price}}</span></div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-amber" onclick="copyDeal('${{d.code}}', '${{d.url}}', this)">📋 複製碼並搶購</button>
-          </div>
+          <div class="btn-row"><button type="button" class="btn btn-amber" onclick="copyDeal('${{d.code}}', '${{d.url}}', this)">📋 複製碼並搶購</button></div>
         </div>`).join('');
       }}
 
@@ -572,8 +598,8 @@ def append_ext_browser(u: str, kw: str = "") -> str:
     clean_kw = re.sub(r'[/｜|（）()・]', ' ', kw).strip() or "雙北 獨立套房 台電"
     if not u or not u.startswith("http") or "google.com" in u:
         q = urllib.parse.quote("site" + chr(58) + "://591.com.tw/home " + clean_kw)
-        return "https://google.com" + q
-    if "onrender.com" in u and "openExternalBrowser=1" not in u:
+        return "https://google.com" + q + "&openExternalBrowser=1"
+    if "openExternalBrowser=1" not in u:
         return u + ("&" if "?" in u else "?") + "openExternalBrowser=1"
     return u
 
@@ -686,9 +712,9 @@ def on_text(event):
             if not cond_strs:
                 line_bot_api.reply_message(event.reply_token, TextSendMessage(text=f"⚠️ 格式提示：請輸入例如「通行證 五股,新莊 9000-16000 / 板橋,新埔 12000-19000 / 過濾仲介」，或直接點下方網頁一鍵產生：\n{app_uri}"))
                 return
-            c1 = cond_strs if len(cond_strs) > 0 else ""
-            c2 = cond_strs if len(cond_strs) > 1 else ""
-            c3 = cond_strs if len(cond_strs) > 2 else ""
+            c1 = cond_strs[0] if len(cond_strs) > 0 else ""
+            c2 = cond_strs[1] if len(cond_strs) > 1 else ""
+            c3 = cond_strs[2] if len(cond_strs) > 2 else ""
             uname = get_user_name(uid)
             call_sheet({"action": "subscribe_v2", "user_id": uid, "user_name": uname, "c1": c1, "c2": c2, "c3": c3, "filter_agent": filter_agent})
             msg = (
