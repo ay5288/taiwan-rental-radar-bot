@@ -395,13 +395,15 @@ def taipei_rental_super_app(msg: str = ""):
       let curZone = '全部', micStream = null, micTimer = null;
 
       function toExtUrl(u, kw) {{
-        const cleanKw = (kw || '雙北 獨立套房 台電').replace(/[/｜|（）()・]/g, ' ').trim();
-        if (!u || !u.startsWith('http') || u.includes('google.com')) {{
+        let target = u;
+        if (!target || !target.startsWith('http') || target.includes('google.com')) {{
+          const cleanKw = (kw || '雙北 獨立套房 台電').replace(/[/｜|（）()・]/g, ' ').trim();
           const q = encodeURIComponent('site' + String.fromCharCode(58) + '://591.com.tw/home ' + cleanKw);
-          return 'https://google.com' + q + '&openExternalBrowser=1';
+          target = 'https://google.com' + q;
         }}
-        return u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
+        return 'https://line.me' + encodeURIComponent(target);
       }}
+
 
 
       const PLAT_LINKS = {{
@@ -603,13 +605,15 @@ def taipei_rental_super_app(msg: str = ""):
     </script></body></html>"""
     return HTMLResponse(content=html)
 def append_ext_browser(u: str, kw: str = "") -> str:
-    clean_kw = re.sub(r'[/｜|（）()・]', ' ', kw).strip() or "雙北 獨立套房 台電"
-    if not u or not u.startswith("http") or "google.com" in u:
+    target = u
+    if not target or not target.startswith("http") or "google.com" in target:
+        clean_kw = re.sub(r'[/｜|（）()・]', ' ', kw).strip() or "雙北 獨立套房 台電"
         q = urllib.parse.quote("site" + chr(58) + "://591.com.tw/home " + clean_kw)
-        return "https://google.com" + q + "&openExternalBrowser=1"
-    if "openExternalBrowser=1" not in u:
-        return u + ("&" if "?" in u else "?") + "openExternalBrowser=1"
-    return u
+        target = "https://google.com" + q
+    if target.startswith("https://line.me"):
+        return target
+    return "https://line.me?url=" + urllib.parse.quote(target, safe="")
+
 
 
 def make_rental_carousel_card():
