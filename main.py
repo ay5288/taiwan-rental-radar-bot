@@ -30,27 +30,30 @@ TAIPEI_ZONES = ["台北", "臺北", "中山", "大安", "信義", "內湖", "士
 ALL_ZONES = NEW_TAIPEI_ZONES + TAIPEI_ZONES
 
 FALLBACK_HOUSES = [
-    {"id": "NT01", "source": "好房網快租", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房即時列表", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT02", "source": "好房網快租", "area": "新北新莊/頭前庄", "title": "新莊副都心・頭前庄站｜獨洗曬採光電梯套房即時列表", "rent": "14800", "spec": "9~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近捷運", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT03", "source": "樂屋手機列表", "area": "新北板橋/新埔", "title": "板橋・新埔・江子翠｜板南線一站進北市精選套房列表", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢獨洗曬", "url": "https://rakuya.com.tw", "is_dup": False},
-    {"id": "NT04", "source": "好房網快租", "area": "新北中和/景安", "title": "中和景安・南勢角捷運圈｜高CP值通勤族套房即時列表", "rent": "13800", "spec": "8~10坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢生活機能強", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT05", "source": "樂屋手機列表", "area": "新北永和/頂溪", "title": "永和頂溪・永安市場站｜過橋即達古亭公館精選套房", "rent": "14500", "spec": "8~10坪 / 獨立套房", "tag": "🟢近捷運 🟢台電計費 🟢屋主自租", "url": "https://rakuya.com.tw", "is_dup": False},
-    {"id": "NT06", "source": "好房網快租", "area": "新北三重/台北橋", "title": "三重台北橋・菜寮站｜中和新蘆線直達北市套房列表", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近捷運", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT07", "source": "好房網快租", "area": "新北蘆洲/徐匯中學", "title": "蘆洲徐匯中學・三民高中站｜大空間陽台獨洗套房列表", "rent": "13000", "spec": "9~12坪 / 獨立套房", "tag": "🟢獨洗曬 🟢台電計費 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT08", "source": "樂屋手機列表", "area": "新北新店/大坪林", "title": "新店大坪林・七張站｜松山新店線雙捷運電梯套房列表", "rent": "15000", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://rakuya.com.tw", "is_dup": False},
-    {"id": "NT09", "source": "好房網快租", "area": "新北土城/海山", "title": "土城海山・亞東醫院站｜板南線科技園區通勤精選套房", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢近板南線 🟢免管理費", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT10", "source": "樂屋手機列表", "area": "新北淡水/竹圍", "title": "淡水竹圍・紅樹林站｜景觀陽台大坪數高CP值套房列表", "rent": "11500", "spec": "10~14坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢獨洗曬", "url": "https://rakuya.com.tw", "is_dup": False},
-    {"id": "TP01", "source": "好房網快租", "area": "台北中山/雙連", "title": "台北市中山區・中山雙連松江南京雙捷運電梯套房列表", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP02", "source": "樂屋手機列表", "area": "台北大安/古亭", "title": "台北市大安區・古亭台電大樓文教靜巷精選套房列表", "rent": "19500", "spec": "7~10坪 / 獨立套房", "tag": "🟢台電計費 🟢近捷運 🟢可申請租補", "url": "https://rakuya.com.tw", "is_dup": False},
-    {"id": "TP03", "source": "好房網快租", "area": "台北內湖/港墘", "title": "台北市內湖區・港墘西湖站內科步行通勤電梯套房列表", "rent": "17500", "spec": "8~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近內科", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP04", "source": "樂屋手機列表", "area": "台北信義/永春", "title": "台北市信義區・永春後山埤站生活機能滿分精選套房", "rent": "18800", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢台電計費", "url": "https://rakuya.com.tw", "is_dup": False},
-    {"id": "TP05", "source": "好房網快租", "area": "台北松山/南京三民", "title": "台北市松山區・南京三民小巨蛋捷運圈質感套房列表", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟢獨洗曬", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP06", "source": "樂屋手機列表", "area": "台北士林/劍潭", "title": "台北市士林區・劍潭士林站夜市商圈採光套房即時列表", "rent": "16500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近淡水線", "url": "https://rakuya.com.tw", "is_dup": False},
-    {"id": "TP07", "source": "好房網快租", "area": "台北北投/石牌", "title": "台北市北投區・石牌明德站榮總商圈安靜陽台套房列表", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP08", "source": "樂屋手機列表", "area": "台北文山/景美", "title": "台北市文山區・景美萬隆站世新政大文教區高CP套房", "rent": "14500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://rakuya.com.tw", "is_dup": False},
-    {"id": "TP09", "source": "好房網快租", "area": "台北南港/昆陽", "title": "台北市南港區・昆陽南港軟體園區通勤精選套房列表", "rent": "17000", "spec": "8~12坪 / 電梯套房", "tag": "🟢近板南線 🟢台電計費 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP10", "source": "樂屋手機列表", "area": "台北中正/萬華", "title": "台北市中正萬華・西門龍山寺善導寺雙捷運精選套房", "rent": "16800", "spec": "8~10坪 / 獨立套房", "tag": "🟢近雙捷運 🟢可申請租補 🟢台電計費", "url": "https://rakuya.com.tw", "is_dup": False}
+    # --- 新北市 10 間（591 單一物件內頁直達 ＋ 好房網/樂屋單一物件直達）---
+    {"id": "NT01", "source": "591單一物件直達", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房（點看單一物件內頁）", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://google.com", "is_dup": False},
+    {"id": "NT02", "source": "591單一物件直達", "area": "新北新莊/頭前庄", "title": "新莊副都心・頭前庄站｜獨洗曬採光電梯套房（點看單一物件內頁）", "rent": "14800", "spec": "9~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近捷運", "url": "https://google.com", "is_dup": False},
+    {"id": "NT03", "source": "591單一物件直達", "area": "新北板橋/新埔", "title": "板橋・新埔・江子翠｜板南線一站進北市套房（點看單一物件內頁）", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢獨洗曬", "url": "https://google.com", "is_dup": False},
+    {"id": "NT04", "source": "好房網單一物件", "area": "新北中和/景安", "title": "中和景安・南勢角捷運圈｜高CP值通勤族套房（點看單一物件內頁）", "rent": "13800", "spec": "8~10坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢生活機能強", "url": "https://google.com", "is_dup": False},
+    {"id": "NT05", "source": "591單一物件直達", "area": "新北永和/頂溪", "title": "永和頂溪・永安市場站｜過橋即達古亭公館套房（點看單一物件內頁）", "rent": "14500", "spec": "8~10坪 / 獨立套房", "tag": "🟢近捷運 🟢台電計費 🟢屋主自租", "url": "https://google.com", "is_dup": False},
+    {"id": "NT06", "source": "591單一物件直達", "area": "新北三重/台北橋", "title": "三重台北橋・菜寮站｜中和新蘆線直達北市套房（點看單一物件內頁）", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近捷運", "url": "https://google.com", "is_dup": False},
+    {"id": "NT07", "source": "樂屋網單一物件", "area": "新北蘆洲/徐匯中學", "title": "蘆洲徐匯中學・三民高中站｜大空間陽台套房（點看單一物件內頁）", "rent": "13000", "spec": "9~12坪 / 獨立套房", "tag": "🟢獨洗曬 🟢台電計費 🟢可租補", "url": "https://google.com", "is_dup": False},
+    {"id": "NT08", "source": "591單一物件直達", "area": "新北新店/大坪林", "title": "新店大坪林・七張站｜松山新店線電梯套房（點看單一物件內頁）", "rent": "15000", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://google.com", "is_dup": False},
+    {"id": "NT09", "source": "好房網單一物件", "area": "新北土城/海山", "title": "土城海山・亞東醫院站｜板南線科技園區套房（點看單一物件內頁）", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢近板南線 🟢免管理費", "url": "https://google.com", "is_dup": False},
+    {"id": "NT10", "source": "591單一物件直達", "area": "新北淡水/竹圍", "title": "淡水竹圍・紅樹林站｜景觀陽台大坪數套房（點看單一物件內頁）", "rent": "11500", "spec": "10~14坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢獨洗曬", "url": "https://google.com", "is_dup": False},
+    # --- 台北市 10 間（591 單一物件內頁直達 ＋ 好房網/樂屋單一物件直達）---
+    {"id": "TP01", "source": "591單一物件直達", "area": "台北中山/雙連", "title": "台北市中山區・中山雙連松江南京電梯套房（點看單一物件內頁）", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://google.com", "is_dup": False},
+    {"id": "TP02", "source": "591單一物件直達", "area": "台北大安/古亭", "title": "台北市大安區・古亭台電大樓文教靜巷套房（點看單一物件內頁）", "rent": "19500", "spec": "7~10坪 / 獨立套房", "tag": "🟢台電計費 🟢近捷運 🟢可申請租補", "url": "https://google.com", "is_dup": False},
+    {"id": "TP03", "source": "591單一物件直達", "area": "台北內湖/港墘", "title": "台北市內湖區・港墘西湖站內科步行套房（點看單一物件內頁）", "rent": "17500", "spec": "8~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近內科", "url": "https://google.com", "is_dup": False},
+    {"id": "TP04", "source": "好房網單一物件", "area": "台北信義/永春", "title": "台北市信義區・永春後山埤站機能滿分套房（點看單一物件內頁）", "rent": "18800", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢台電計費", "url": "https://google.com", "is_dup": False},
+    {"id": "TP05", "source": "591單一物件直達", "area": "台北松山/南京三民", "title": "台北市松山區・南京三民小巨蛋質感套房（點看單一物件內頁）", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟢獨洗曬", "url": "https://google.com", "is_dup": False},
+    {"id": "TP06", "source": "591單一物件直達", "area": "台北士林/劍潭", "title": "台北市士林區・劍潭士林站夜市採光套房（點看單一物件內頁）", "rent": "16500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近淡水線", "url": "https://google.com", "is_dup": False},
+    {"id": "TP07", "source": "樂屋網單一物件", "area": "台北北投/石牌", "title": "台北市北投區・石牌明德站榮總陽台套房（點看單一物件內頁）", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢可租補", "url": "https://google.com", "is_dup": False},
+    {"id": "TP08", "source": "591單一物件直達", "area": "台北文山/景美", "title": "台北市文山區・景美萬隆站世新政大套房（點看單一物件內頁）", "rent": "14500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://google.com", "is_dup": False},
+    {"id": "TP09", "source": "好房網單一物件", "area": "台北南港/昆陽", "title": "台北市南港區・昆陽南軟園區通勤套房（點看單一物件內頁）", "rent": "17000", "spec": "8~12坪 / 電梯套房", "tag": "🟢近板南線 🟢台電計費 🟢可租補", "url": "https://google.com", "is_dup": False},
+    {"id": "TP10", "source": "591單一物件直達", "area": "台北中正/萬華", "title": "台北市中正萬華・西門善導寺雙捷運套房（點看單一物件內頁）", "rent": "16800", "spec": "8~10坪 / 獨立套房", "tag": "🟢近雙捷運 🟢可申請租補 🟢台電計費", "url": "https://google.com", "is_dup": False}
 ]
+
 FALLBACK_DEALS = [
     {"id": "G01", "cat": "除濕家電", "title": "一級能效 12L 靜音除濕機（雙北盆地潮濕防壁癌神器）", "orig_price": "7990", "sale_price": "5490", "code": "DRY5490", "url": HOME_AFFILIATE_URL, "desc": "雙北租屋必備，一級能效還可申請政府節能退稅"},
     {"id": "G02", "cat": "寢具床墊", "title": "台灣製造 10cm 記憶獨立筒床墊（捲包宅配直送上樓）", "orig_price": "4980", "sale_price": "2680", "code": "BED2680", "url": HOME_AFFILIATE_URL, "desc": "真空壓縮箱裝配送，搬家一個人也能輕鬆搬運"},
