@@ -618,12 +618,14 @@ def taipei_rental_super_app(msg: str = ""):
       updatePlatLinks(); renderHouseCats(); renderHouses(); renderInspect(); calcRentalCost(); renderDeals();
     </script></body></html>"""
     return HTMLResponse(content=html)
-def append_ext_browser(u: str) -> str:
-    if not u or not u.startswith("http"):
-        return "https://housefun.com.tw"
+def append_ext_browser(u: str, kw: str = "") -> str:
+    if not u or not u.startswith("http") or u.rstrip("/") in ["https://google.com", "https://google.com"]:
+        q = urllib.parse.quote(f"site:://591.com.tw/home {kw or '雙北 獨立套房 台電'}")
+        return f"https://google.com/search?q={q}"
     if "onrender.com" in u and "openExternalBrowser=1" not in u:
         return u + ("&" if "?" in u else "?") + "openExternalBrowser=1"
     return u
+
 
 def make_rental_carousel_card():
     S = chr(47)
