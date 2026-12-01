@@ -13,7 +13,6 @@ app = FastAPI()
 LINE_CHANNEL_ACCESS_TOKEN = os.getenv("LINE_CHANNEL_ACCESS_TOKEN", "")
 LINE_CHANNEL_SECRET = os.getenv("LINE_CHANNEL_SECRET", "")
 
-
 # ⚠️ 1. 請填入「台灣租屋即時雷達與居家分潤資料庫」的 Google Apps Script /exec 網址
 GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycby_vfDW9aNa-Yzpx1d2xYr_2NOcExJuQWsM8n0Ywt724XxEqy-8DhWDuZWJSJko4pXF/exec"
 # ⚠️ 2. 請填入這個雙北租屋雷達機器人的 LINE 官方帳號 ID（包含 @ 符號，例如 @123abcde）
@@ -203,7 +202,7 @@ def taipei_rental_super_app(msg: str = ""):
       <div class="hero">
         <div style="font-size:12px;color:#FDE68A;font-weight:900;">⚡ 急件搶房通行證 · 全功能免費開放中</div>
         <div style="font-size:18px;font-weight:900;margin-top:6px;line-height:1.4;">雙北跨 5 大平台聚合導流，好物件上架 5 分鐘內每區精選推播 10 間！</div>
-        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 每筆皆可直接打開原物件網頁</div>
+        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 自動跳轉外部瀏覽器秒開原物件網頁</div>
       </div>
 
       <div class="card">
@@ -363,6 +362,12 @@ def taipei_rental_super_app(msg: str = ""):
       const DEALS = {deals_json};
       let curZone = '全部', micStream = null, micTimer = null;
 
+      function toExtUrl(u) {{
+        if (!u || !u.startsWith('http')) return 'https://591.com.tw';
+        if (u.includes('openExternalBrowser=1')) return u;
+        return u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
+      }}
+
       const PLAT_LINKS = {{
         "新北新莊五股泰山": [
           {{ name: "🏠 591 新莊五股泰山精選", url: "https://591.com.tw" }},
@@ -403,7 +408,7 @@ def taipei_rental_super_app(msg: str = ""):
         const city = document.getElementById('plat-city').value;
         const list = PLAT_LINKS[city] || PLAT_LINKS["新北新莊五股泰山"];
         document.getElementById('plat-links').innerHTML = list.map(p =>
-          `<a class="plat-btn" href="${{p.url}}">${{p.name}}</a>`
+          `<a class="plat-btn" href="${{toExtUrl(p.url)}}">${{p.name}}</a>`
         ).join('');
       }}
 
@@ -454,7 +459,7 @@ def taipei_rental_super_app(msg: str = ""):
             <div style="font-size:12px;font-weight:800;margin-top:6px;">🤖 AI防雷：${{h.tag}}</div>
             <div style="margin-top:8px;"><span class="rent-price">${{rentStr}}</span></div>
             <div class="btn-row">
-              <a class="btn btn-emerald" href="${{h.url}}">👉 打開原物件網頁</a>
+              <a class="btn btn-emerald" href="${{toExtUrl(h.url)}}">👉 用瀏覽器打開原物件網頁</a>
             </div>
           </div>`;
         }}).join('');
@@ -554,7 +559,7 @@ def taipei_rental_super_app(msg: str = ""):
       function copyDeal(code, url, btn) {{
         if (code && navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {{}});
         btn.innerText = '✅ 已複製碼！跳轉中...';
-        setTimeout(() => {{ window.location.href = url; }}, 400);
+        setTimeout(() => {{ window.location.href = toExtUrl(url); }}, 400);
       }}
 
       function renderDeals() {{
@@ -573,6 +578,13 @@ def taipei_rental_super_app(msg: str = ""):
       updatePlatLinks(); renderHouseCats(); renderHouses(); renderInspect(); calcRentalCost(); renderDeals();
     </script></body></html>"""
     return HTMLResponse(content=html)
+def append_ext_browser(u: str) -> str:
+    if not u or not u.startswith("http"):
+        return "https://591.com.tw"
+    if "openExternalBrowser=1" in u:
+        return u
+    return u + ("&" if "?" in u else "?") + "openExternalBrowser=1"
+
 def make_rental_carousel_card():
     S = chr(47)
     houses, _, sub_cnt = fetch_rental_data()
@@ -582,8 +594,9 @@ def make_rental_carousel_card():
     raw_url = str(top_h.get("url", "https://591.com.tw")).strip()
     m_u = re.search(r'(https?://[^\s,，"\']+)', raw_url)
     clean_url = m_u.group(1) if m_u else "https://591.com.tw"
-    h_url = urllib.parse.quote(clean_url, safe=":/?&=%#+-_.")
-    safe_home_url = urllib.parse.quote(HOME_AFFILIATE_URL.strip(), safe=":/?&=%#+-_.") if HOME_AFFILIATE_URL.strip().startswith("http") else "https://shopee.tw"
+    h_url = append_ext_browser(urllib.parse.quote(clean_url, safe=":/?&=%#+-_."))
+    raw_home = HOME_AFFILIATE_URL.strip() if HOME_AFFILIATE_URL.strip().startswith("http") else "https://shopee.tw"
+    safe_home_url = append_ext_browser(urllib.parse.quote(raw_home, safe=":/?&=%#+-_."))
 
     app_uri = f"{RENDER_BASE_URL}/rental_app?openExternalBrowser=1"
     share_msg = urllib.parse.quote(
@@ -702,7 +715,8 @@ def on_text(event):
         if txt in ["最新好房", "最新列表", "好房"]:
             lines = ["📡【雙北跨 5 大平台・最新精選 10 間物件】"]
             for idx, h in enumerate(houses[:10], 1):
-                lines.append(f"\n{idx}. [{h.get('source','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 打開原物件網頁：{h.get('url','')}")
+                ext_u = append_ext_browser(h.get("url", ""))
+                lines.append(f"\n{idx}. [{h.get('source','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件網頁：{ext_u}")
             lines.append(f"\n🎫 免費設定 3 組捷運線搶先通知 ＆ 看房工具箱：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
@@ -711,7 +725,8 @@ def on_text(event):
         if matched:
             lines = [f"🔍 為您找到雙北「{txt}」最新精選物件（最多 10 間）："]
             for idx, h in enumerate(matched[:10], 1):
-                lines.append(f"\n{idx}. {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 打開原物件網頁：{h.get('url','')}")
+                ext_u = append_ext_browser(h.get("url", ""))
+                lines.append(f"\n{idx}. {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件網頁：{ext_u}")
             lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
