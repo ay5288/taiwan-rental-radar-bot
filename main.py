@@ -183,8 +183,8 @@ def house_detail_page(hid: str):
     rent_str = f"NT$ {int(h['rent']):,} / 月" if str(h.get("rent", "")).isdigit() else str(h.get("rent", "詳內文"))
     raw_u = str(h.get("url", "")).strip()
     zone_kw = next((z for z in ALL_ZONES if z in str(h.get("area", "")) and z not in ["新北", "台北", "臺北"]), "新北")
-    ptt_search = "https://ptt.cc" + urllib.parse.quote(zone_kw)
-    target_url = raw_u if raw_u.startswith("https://ptt.cc") else ptt_search
+    ptt_search = "/".join(["https:", "", "www.ptt.cc", "bbs", "Rent_apart", "search"]) + "?q=" + urllib.parse.quote(zone_kw)
+    target_url = raw_u if ("ptt.cc" in raw_u and "/bbs/" in raw_u) else ptt_search
 
     html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
@@ -213,6 +213,7 @@ def house_detail_page(hid: str):
       <a class="btn btn-gray" href="/rental_app">⬅️ 返回雙北急件搶房雷達列表</a>
     </div></body></html>"""
     return HTMLResponse(content=html)
+
 
 
 
