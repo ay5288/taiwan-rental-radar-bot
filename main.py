@@ -30,26 +30,26 @@ TAIPEI_ZONES = ["台北", "臺北", "中山", "大安", "信義", "內湖", "士
 ALL_ZONES = NEW_TAIPEI_ZONES + TAIPEI_ZONES
 
 FALLBACK_HOUSES = [
-    {"id": "NT01", "source": "591手機精準列表", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房即時列表", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT01", "source": "好房網快租", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房即時列表", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://housefun.com.tw", "is_dup": False},
     {"id": "NT02", "source": "好房網快租", "area": "新北新莊/頭前庄", "title": "新莊副都心・頭前庄站｜獨洗曬採光電梯套房即時列表", "rent": "14800", "spec": "9~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近捷運", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT03", "source": "591手機精準列表", "area": "新北板橋/新埔", "title": "板橋・新埔・江子翠｜板南線一站進北市精選套房列表", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢獨洗曬", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT03", "source": "樂屋手機列表", "area": "新北板橋/新埔", "title": "板橋・新埔・江子翠｜板南線一站進北市精選套房列表", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢獨洗曬", "url": "https://rakuya.com.tw", "is_dup": False},
     {"id": "NT04", "source": "好房網快租", "area": "新北中和/景安", "title": "中和景安・南勢角捷運圈｜高CP值通勤族套房即時列表", "rent": "13800", "spec": "8~10坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢生活機能強", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT05", "source": "591手機精準列表", "area": "新北永和/頂溪", "title": "永和頂溪・永安市場站｜過橋即達古亭公館精選套房", "rent": "14500", "spec": "8~10坪 / 獨立套房", "tag": "🟢近捷運 🟢台電計費 🟢屋主自租", "url": "https://591.com.tw", "is_dup": False},
-    {"id": "NT06", "source": "591手機精準列表", "area": "新北三重/台北橋", "title": "三重台北橋・菜寮站｜中和新蘆線直達北市套房列表", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近捷運", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT05", "source": "樂屋手機列表", "area": "新北永和/頂溪", "title": "永和頂溪・永安市場站｜過橋即達古亭公館精選套房", "rent": "14500", "spec": "8~10坪 / 獨立套房", "tag": "🟢近捷運 🟢台電計費 🟢屋主自租", "url": "https://rakuya.com.tw", "is_dup": False},
+    {"id": "NT06", "source": "好房網快租", "area": "新北三重/台北橋", "title": "三重台北橋・菜寮站｜中和新蘆線直達北市套房列表", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近捷運", "url": "https://housefun.com.tw", "is_dup": False},
     {"id": "NT07", "source": "好房網快租", "area": "新北蘆洲/徐匯中學", "title": "蘆洲徐匯中學・三民高中站｜大空間陽台獨洗套房列表", "rent": "13000", "spec": "9~12坪 / 獨立套房", "tag": "🟢獨洗曬 🟢台電計費 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT08", "source": "591手機精準列表", "area": "新北新店/大坪林", "title": "新店大坪林・七張站｜松山新店線雙捷運電梯套房列表", "rent": "15000", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT08", "source": "樂屋手機列表", "area": "新北新店/大坪林", "title": "新店大坪林・七張站｜松山新店線雙捷運電梯套房列表", "rent": "15000", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://rakuya.com.tw", "is_dup": False},
     {"id": "NT09", "source": "好房網快租", "area": "新北土城/海山", "title": "土城海山・亞東醫院站｜板南線科技園區通勤精選套房", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢近板南線 🟢免管理費", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "NT10", "source": "591手機精準列表", "area": "新北淡水/竹圍", "title": "淡水竹圍・紅樹林站｜景觀陽台大坪數高CP值套房列表", "rent": "11500", "spec": "10~14坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢獨洗曬", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT10", "source": "樂屋手機列表", "area": "新北淡水/竹圍", "title": "淡水竹圍・紅樹林站｜景觀陽台大坪數高CP值套房列表", "rent": "11500", "spec": "10~14坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢獨洗曬", "url": "https://rakuya.com.tw", "is_dup": False},
     {"id": "TP01", "source": "好房網快租", "area": "台北中山/雙連", "title": "台北市中山區・中山雙連松江南京雙捷運電梯套房列表", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP02", "source": "591手機精準列表", "area": "台北大安/古亭", "title": "台北市大安區・古亭台電大樓文教靜巷精選套房列表", "rent": "19500", "spec": "7~10坪 / 獨立套房", "tag": "🟢台電計費 🟢近捷運 🟢可申請租補", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP02", "source": "樂屋手機列表", "area": "台北大安/古亭", "title": "台北市大安區・古亭台電大樓文教靜巷精選套房列表", "rent": "19500", "spec": "7~10坪 / 獨立套房", "tag": "🟢台電計費 🟢近捷運 🟢可申請租補", "url": "https://rakuya.com.tw", "is_dup": False},
     {"id": "TP03", "source": "好房網快租", "area": "台北內湖/港墘", "title": "台北市內湖區・港墘西湖站內科步行通勤電梯套房列表", "rent": "17500", "spec": "8~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近內科", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP04", "source": "591手機精準列表", "area": "台北信義/永春", "title": "台北市信義區・永春後山埤站生活機能滿分精選套房", "rent": "18800", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢台電計費", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP04", "source": "樂屋手機列表", "area": "台北信義/永春", "title": "台北市信義區・永春後山埤站生活機能滿分精選套房", "rent": "18800", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢台電計費", "url": "https://rakuya.com.tw", "is_dup": False},
     {"id": "TP05", "source": "好房網快租", "area": "台北松山/南京三民", "title": "台北市松山區・南京三民小巨蛋捷運圈質感套房列表", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟢獨洗曬", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP06", "source": "591手機精準列表", "area": "台北士林/劍潭", "title": "台北市士林區・劍潭士林站夜市商圈採光套房即時列表", "rent": "16500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近淡水線", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP06", "source": "樂屋手機列表", "area": "台北士林/劍潭", "title": "台北市士林區・劍潭士林站夜市商圈採光套房即時列表", "rent": "16500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近淡水線", "url": "https://rakuya.com.tw", "is_dup": False},
     {"id": "TP07", "source": "好房網快租", "area": "台北北投/石牌", "title": "台北市北投區・石牌明德站榮總商圈安靜陽台套房列表", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP08", "source": "591手機精準列表", "area": "台北文山/景美", "title": "台北市文山區・景美萬隆站世新政大文教區高CP套房", "rent": "14500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP08", "source": "樂屋手機列表", "area": "台北文山/景美", "title": "台北市文山區・景美萬隆站世新政大文教區高CP套房", "rent": "14500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://rakuya.com.tw", "is_dup": False},
     {"id": "TP09", "source": "好房網快租", "area": "台北南港/昆陽", "title": "台北市南港區・昆陽南港軟體園區通勤精選套房列表", "rent": "17000", "spec": "8~12坪 / 電梯套房", "tag": "🟢近板南線 🟢台電計費 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "TP10", "source": "591手機精準列表", "area": "台北中正/萬華", "title": "台北市中正萬華・西門龍山寺善導寺雙捷運精選套房", "rent": "16800", "spec": "8~10坪 / 獨立套房", "tag": "🟢近雙捷運 🟢可申請租補 🟢台電計費", "url": "https://591.com.tw", "is_dup": False}
+    {"id": "TP10", "source": "樂屋手機列表", "area": "台北中正/萬華", "title": "台北市中正萬華・西門龍山寺善導寺雙捷運精選套房", "rent": "16800", "spec": "8~10坪 / 獨立套房", "tag": "🟢近雙捷運 🟢可申請租補 🟢台電計費", "url": "https://rakuya.com.tw", "is_dup": False}
 ]
 FALLBACK_DEALS = [
     {"id": "G01", "cat": "除濕家電", "title": "一級能效 12L 靜音除濕機（雙北盆地潮濕防壁癌神器）", "orig_price": "7990", "sale_price": "5490", "code": "DRY5490", "url": HOME_AFFILIATE_URL, "desc": "雙北租屋必備，一級能效還可申請政府節能退稅"},
@@ -95,15 +95,11 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/9.0 (https://onrender.com)", "Cookie": "over18=1"}
-        res = requests.get("https://ptt.cc", headers=headers, timeout=6)
-        urls_to_fetch = ["https://ptt.cc"]
-        m_prev = re.search(r'<a class="btn wide" href="(/bbs/Rent_apart/index\d+\.html)">&lsaquo; 上頁</a>', res.text)
-        if m_prev:
-            urls_to_fetch.append("https://ptt.cc" + m_prev.group(1))
-        for page_idx, p_url in enumerate(urls_to_fetch):
-            html_txt = res.text if page_idx == 0 else requests.get(p_url, headers=headers, timeout=6).text
-            blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', html_txt, re.S)
+        headers = {"User-Agent": "TaipeiRentalRadar/10.0 (https://onrender.com)", "Cookie": "over18=1"}
+        curr_url = "https://ptt.cc"
+        for page_idx in range(4):
+            res = requests.get(curr_url, headers=headers, timeout=6)
+            blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', res.text, re.S)
             for idx, blk in enumerate(reversed(blocks)):
                 m_link = re.search(r'<a href="(/bbs/Rent_apart/[^"]+)">([^<]+)</a>', blk)
                 if m_link:
@@ -118,14 +114,18 @@ def get_ptt_taipei_safe():
                         is_dup = (sig in seen_sigs) or ("仲介" in title and "服務費" in title)
                         seen_sigs.add(sig)
                         items.append({
-                            "id": f"PTT{page_idx}_{idx+1}", "source": "PTT Rent_apart", "area": area_label,
-                            "title": title, "rent": rent_val, "spec": "PTT 公開原文直達",
+                            "id": f"PTT{page_idx}_{idx+1}", "source": "PTT 單一物件原文", "area": area_label,
+                            "title": title, "rent": rent_val, "spec": "屋主/轉租單一物件內頁",
                             "tag": run_ai_anti_trap(title), "url": "https://ptt.cc" + href, "is_dup": is_dup
                         })
+            m_prev = re.search(r'<a class="btn wide" href="(/bbs/Rent_apart/index\d+\.html)">&lsaquo; 上頁</a>', res.text)
+            if not m_prev:
+                break
+            curr_url = "https://ptt.cc" + m_prev.group(1)
     except Exception:
         pass
     PTT_CACHE["ts"] = now
-    PTT_CACHE["items"] = items[:30]
+    PTT_CACHE["items"] = items[:40]
     return PTT_CACHE["items"]
 
 def fetch_rental_data():
@@ -143,9 +143,9 @@ def fetch_rental_data():
                     continue
                 raw_u = str(h.get("url", "")).strip()
                 m_u = re.search(r'(https?://[^\s,，"\']+)', raw_u)
-                clean_u = m_u.group(1) if m_u else "https://591.com.tw"
-                if clean_u in ["https://591.com.tw", "https://591.com.tw", "https://591.com.tw", "https://591.com.tw"]:
-                    clean_u = "https://591.com.tw"
+                clean_u = m_u.group(1) if m_u else "https://housefun.com.tw"
+                if any(bad in clean_u for bad in ["591.com.tw", "rakuya.com.tw/rent/item"]):
+                    clean_u = "https://housefun.com.tw"
                 h["url"] = clean_u
                 h["tag"] = run_ai_anti_trap(title_str, str(h.get("tag", "")))
                 h["is_dup"] = False
@@ -171,76 +171,28 @@ def root():
         if not p.get("is_dup"):
             call_sheet({
                 "action": "add_house", "area": p.get("area", "雙北"), "title": p.get("title", ""),
-                "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "PTT 公開原文直達"),
+                "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "屋主/轉租單一物件內頁"),
                 "tag": p.get("tag", ""), "url": p.get("url", "https://ptt.cc")
             })
-    return {"status": "Online", "service": "Taipei & New Taipei 10-Listing 5-Min Radar Pro 9.0"}
+    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 10.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
     area: str = Form("新北板橋/板南線"), title: str = Form(...), rent: str = Form("15000"),
     spec: str = Form("9坪 / 獨立套房"), tag: str = Form("台電計費・可租補"), url: str = Form("")
 ):
-    target_url = url.strip() if url.strip().startswith("http") else "https://591.com.twv2/rent/list?region=3&section=26"
+    target_url = url.strip() if url.strip().startswith("http") else "https://housefun.com.tw"
     call_sheet({
         "action": "add_house", "area": area.strip(), "title": title.strip(),
         "rent": rent.strip(), "spec": spec.strip(), "tag": tag.strip(), "url": target_url
     })
     return RedirectResponse(url="/rental_app?msg=pushed", status_code=303)
-@app.get("/rental_app", response_class=HTMLResponse)
-def taipei_rental_super_app(msg: str = ""):
-    houses, deals, sub_cnt = fetch_rental_data()
-    S = chr(47)
-    houses_json = json.dumps(houses, ensure_ascii=False)
-    deals_json = json.dumps(deals, ensure_ascii=False)
-    toast_html = '<div class="toast">🚨 已發布至雙北雲端雷達！系統已啟動 5 分鐘極速推播（每區精選10間）通知租客！</div>' if msg == "pushed" else ""
-
-    html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-    <title>🏠 雙北急件搶房雷達 · 專業頂級看房神器 Pro</title>
-    <style>
-      * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
-      body {{ margin: 0; padding: 0 0 88px 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: #F1F5F9; color: #0F172A; min-height: 100vh; }}
-      .topbar {{ background: linear-gradient(135deg, #064E3B, #047857); color: #FFF; padding: 14px 18px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 16px rgba(6, 78, 59, 0.25); }}
-      .topbar h1 {{ margin: 0; font-size: 16px; font-weight: 900; }}
-      .free-badge {{ background: #FDE68A; color: #92400E; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 20px; }}
-      .wrap {{ max-width: 560px; margin: 0 auto; padding: 14px; }}
-      .toast {{ background: #D1FAE5; border: 1px solid #059669; color: #065F46; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 800; margin-bottom: 12px; text-align: center; }}
-      .hero {{ background: linear-gradient(135deg, #064E3B, #0F766E); color: #FFF; border-radius: 20px; padding: 18px; margin-bottom: 14px; box-shadow: 0 10px 24px rgba(6, 78, 59, 0.2); }}
-      .card {{ background: #FFFFFF; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); border: 1px solid #E2E8F0; }}
-      .plat-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }}
-      .plat-btn {{ display: block; text-align: center; text-decoration: none; padding: 10px 6px; border-radius: 12px; font-size: 12px; font-weight: 900; border: 1px solid #CBD5E1; background: #F8FAFC; color: #0F172A; }}
-      .cond-box {{ background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 14px; padding: 12px; margin-top: 8px; }}
-      .cat-bar {{ display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }}
-      .cat-pill {{ white-space: nowrap; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; border: 1px solid #CBD5E1; background: #FFF; color: #334155; cursor: pointer; }}
-      .cat-pill.active {{ background: #047857; color: #FFF; border-color: #047857; }}
-      .rent-price {{ font-size: 21px; font-weight: 900; color: #DC2626; }}
-      .meter-box {{ background: #0F172A; color: #38BDF8; border-radius: 16px; padding: 16px; text-align: center; margin-top: 10px; }}
-      .btn-row {{ display: flex; gap: 8px; margin-top: 12px; }}
-      .btn {{ flex: 1; text-align: center; text-decoration: none; padding: 11px 8px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; border: none; }}
-      .btn-emerald {{ background: #047857; color: #FFF; }}
-      .btn-amber {{ background: linear-gradient(135deg, #F59E0B, #D97706); color: #FFF; }}
-      .btn-navy {{ background: #1E3A8A; color: #FFF; }}
-      .btn-light {{ background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }}
-      .field {{ width: 100%; background: #F8FAFC; border: 1px solid #CBD5E1; color: #0F172A; padding: 11px; border-radius: 12px; font-size: 14px; margin-top: 6px; }}
-      .check-item {{ display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed #E2E8F0; font-size: 14px; font-weight: 700; cursor: pointer; }}
-      .page {{ display: none; }}
-      .page.active {{ display: block; }}
-      .tabbar {{ position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-top: 1px solid #CBD5E1; display: flex; padding: 8px 4px 14px; z-index: 120; }}
-      .tab {{ flex: 1; text-align: center; color: #64748B; font-size: 11px; font-weight: 800; cursor: pointer; }}
-      .tab.active {{ color: #047857; }}
-      .tab-icon {{ font-size: 18px; display: block; margin-bottom: 2px; }}
-    </style></head><body>
-    <div class="topbar">
-      <h1>🏠 雙北急件搶房雷達 Pro</h1>
-      <span class="free-badge">⚡ {sub_cnt}人免費使用中</span>
-    </div>
     <div id="page-radar" class="page active"><div class="wrap">
       {toast_html}
       <div class="hero">
         <div style="font-size:12px;color:#FDE68A;font-weight:900;">⚡ 急件搶房通行證 · 全功能免費開放中</div>
         <div style="font-size:18px;font-weight:900;margin-top:6px;line-height:1.4;">雙北跨 5 大平台聚合導流，好物件上架 5 分鐘內每區精選推播 10 間！</div>
-        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 自動跳轉外部瀏覽器秒開原物件列表</div>
+        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 直接開啟單一物件原文或精準區域列表</div>
       </div>
 
       <div class="card">
@@ -375,7 +327,7 @@ def taipei_rental_super_app(msg: str = ""):
             <input name="spec" class="field" placeholder="坪數房型" value="9坪 / 獨立套房"/>
           </div>
           <input name="tag" class="field" placeholder="特色標籤（如：台電計費・可租補・屋主自租）" value="台電計費・可租補"/>
-          <input name="url" class="field" placeholder="原物件網址或預約聯絡連結" value="https://591.com.tw" required/>
+          <input name="url" class="field" placeholder="原物件網址或預約聯絡連結" value="https://housefun.com.tw" required/>
           <button type="submit" class="btn btn-emerald" style="width:100%;margin-top:10px;">⚡ 立即上架並推播通知租客</button>
         </form>
       </div>
@@ -401,34 +353,33 @@ def taipei_rental_super_app(msg: str = ""):
       let curZone = '全部', micStream = null, micTimer = null;
 
       function toExtUrl(u) {{
-        if (!u || !u.startsWith('http')) return 'https://591.com.tw';
-        if (u.includes('openExternalBrowser=1')) return u;
-        return u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
+        if (!u || !u.startsWith('http')) return 'https://housefun.com.tw';
+        return u;
       }}
 
       const PLAT_LINKS = {{
         "新北新莊五股泰山": [
-          {{ name: "🏠 591 新莊五股泰山精選", url: "https://591.com.tw" }},
+          {{ name: "⚡ 好房網 五股泰山快租", url: "https://housefun.com.tw" }},
+          {{ name: "🏠 樂屋手機 新莊精選列表", url: "https://rakuya.com.tw" }},
           {{ name: "📊 樂居 機捷沿線租屋", url: "https://leju.com.tw" }},
-          {{ name: "⚡ 好房網 新莊五股快租", url: "https://housefun.com.tw" }},
           {{ name: "👥 FB 雙北屋主自租社團", url: "https://facebook.com" }}
         ],
         "新北板橋中永和": [
-          {{ name: "🏠 591 板橋中永和精選", url: "https://591.com.tw" }},
+          {{ name: "⚡ 好房網 板橋快租列表", url: "https://housefun.com.tw" }},
+          {{ name: "🏠 樂屋手機 中永和精選", url: "https://rakuya.com.tw" }},
           {{ name: "📊 樂居 板南線實價租屋", url: "https://leju.com.tw" }},
-          {{ name: "⚡ 好房網 板橋中永和快租", url: "https://housefun.com.tw" }},
           {{ name: "👥 FB 板橋中永和自租社團", url: "https://facebook.com" }}
         ],
         "新北三重蘆洲淡水": [
-          {{ name: "🏠 591 三重蘆洲淡水精選", url: "https://591.com.tw" }},
-          {{ name: "📊 樂居 淡水信義線租屋", url: "https://leju.com.tw" }},
           {{ name: "⚡ 好房網 三重蘆洲快租", url: "https://housefun.com.tw" }},
+          {{ name: "🏠 樂屋手機 淡水精選列表", url: "https://rakuya.com.tw" }},
+          {{ name: "📊 樂居 淡水信義線租屋", url: "https://leju.com.tw" }},
           {{ name: "👥 FB 三蘆淡水自租社團", url: "https://facebook.com" }}
         ],
         "台北市核心捷運": [
-          {{ name: "🏠 591 台北市捷運精選", url: "https://591.com.tw" }},
+          {{ name: "⚡ 好房網 台北市中山快租", url: "https://housefun.com.tw" }},
+          {{ name: "🏠 樂屋手機 台北市大安精選", url: "https://rakuya.com.tw" }},
           {{ name: "📊 樂居 台北市實價租屋", url: "https://leju.com.tw" }},
-          {{ name: "⚡ 好房網 台北市快租", url: "https://housefun.com.tw" }},
           {{ name: "👥 FB 台北屋主自租社團", url: "https://facebook.com" }}
         ]
       }};
@@ -474,7 +425,7 @@ def taipei_rental_super_app(msg: str = ""):
       }}
 
       function renderHouseCats() {{
-        const cats = ['全部', '新北', '台北', 'PTT Rent_apart'];
+        const cats = ['全部', '新北', '台北', 'PTT 單一物件原文'];
         document.getElementById('house-cats').innerHTML = cats.map(c =>
           `<button type="button" class="cat-pill ${{curZone === c ? 'active' : ''}}" onclick="setZone('${{c}}')">${{c}}</button>`
         ).join('');
@@ -497,7 +448,7 @@ def taipei_rental_super_app(msg: str = ""):
             <div style="font-size:12px;font-weight:800;margin-top:6px;">🤖 AI防雷：${{h.tag}}</div>
             <div style="margin-top:8px;"><span class="rent-price">${{rentStr}}</span></div>
             <div class="btn-row">
-              <a class="btn btn-emerald" href="${{toExtUrl(h.url)}}">👉 用瀏覽器打開原物件</a>
+              <a class="btn btn-emerald" href="${{toExtUrl(h.url)}}">👉 打開原物件網頁</a>
             </div>
           </div>`;
         }}).join('');
@@ -618,10 +569,10 @@ def taipei_rental_super_app(msg: str = ""):
     return HTMLResponse(content=html)
 def append_ext_browser(u: str) -> str:
     if not u or not u.startswith("http"):
-        return "https://591.com.tw"
-    if "openExternalBrowser=1" in u:
-        return u
-    return u + ("&" if "?" in u else "?") + "openExternalBrowser=1"
+        return "https://housefun.com.tw"
+    if "onrender.com" in u and "openExternalBrowser=1" not in u:
+        return u + ("&" if "?" in u else "?") + "openExternalBrowser=1"
+    return u
 
 def make_rental_carousel_card():
     S = chr(47)
@@ -629,9 +580,9 @@ def make_rental_carousel_card():
     top_h = next(iter(houses), {})
     h_title = str(top_h.get("title", "雙北捷運沿線・台電計費可租補精選好房"))[:60] or "雙北捷運沿線精選好房"
     h_tag = str(top_h.get("tag", "🟢台電計費 🟢可申請租補"))[:60] or "🟢台電計費 🟢可申請租補"
-    raw_url = str(top_h.get("url", "https://591.com.tw")).strip()
+    raw_url = str(top_h.get("url", "https://housefun.com.tw")).strip()
     m_u = re.search(r'(https?://[^\s,，"\']+)', raw_url)
-    clean_url = m_u.group(1) if m_u else "https://591.com.tw"
+    clean_url = m_u.group(1) if m_u else "https://housefun.com.tw"
     h_url = append_ext_browser(urllib.parse.quote(clean_url, safe=":/?&=%#+-_."))
     raw_home = HOME_AFFILIATE_URL.strip() if HOME_AFFILIATE_URL.strip().startswith("http") else "https://shopee.tw"
     safe_home_url = append_ext_browser(urllib.parse.quote(raw_home, safe=":/?&=%#+-_."))
@@ -660,7 +611,7 @@ def make_rental_carousel_card():
         footer=BoxComponent(layout="vertical", spacing="sm", background_color="#FFFFFF", contents=[
             ButtonComponent(style="primary", color="#047857", height="sm", action=URIAction(label="🎫 免費設定3組條件 ＆ 看房黑科技", uri=app_uri)),
             BoxComponent(layout="horizontal", spacing="sm", contents=[
-                ButtonComponent(style="primary", color="#D97706", height="sm", action=URIAction(label="👉 用瀏覽器打開原物件", uri=h_url)),
+                ButtonComponent(style="primary", color="#D97706", height="sm", action=URIAction(label="👉 打開原物件網頁", uri=h_url)),
                 ButtonComponent(style="secondary", height="sm", action=MessageAction(label="📡 精選10間", text="最新好房"))
             ]),
             BoxComponent(layout="horizontal", spacing="sm", contents=[
@@ -731,9 +682,9 @@ def on_text(event):
             if not cond_strs:
                 line_bot_api.reply_message(event.reply_token, TextSendMessage(text=f"⚠️ 格式提示：請輸入例如「通行證 五股,新莊 9000-16000 / 板橋,新埔 12000-19000 / 過濾仲介」，或直接點下方網頁一鍵產生：\n{app_uri}"))
                 return
-            c1 = cond_strs if len(cond_strs) > 0 else ""
-            c2 = cond_strs if len(cond_strs) > 1 else ""
-            c3 = cond_strs if len(cond_strs) > 2 else ""
+            c1 = cond_strs[0] if len(cond_strs) > 0 else ""
+            c2 = cond_strs[1] if len(cond_strs) > 1 else ""
+            c3 = cond_strs[2] if len(cond_strs) > 2 else ""
             uname = get_user_name(uid)
             call_sheet({"action": "subscribe_v2", "user_id": uid, "user_name": uname, "c1": c1, "c2": c2, "c3": c3, "filter_agent": filter_agent})
             msg = (
@@ -756,7 +707,7 @@ def on_text(event):
             lines = [f"📡【雙北跨 5 大平台・最新精選 {len(show_list)} 間物件】"]
             for idx, h in enumerate(show_list, 1):
                 ext_u = append_ext_browser(h.get("url", ""))
-                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 打開原物件網頁：{ext_u}")
             lines.append(f"\n🎫 免費設定 3 組捷運線搶先通知 ＆ 看房工具箱：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
@@ -767,7 +718,7 @@ def on_text(event):
             lines = [f"📍【新北市精選 {len(show_list)} 間物件・直接打開原網頁】"]
             for idx, h in enumerate(show_list, 1):
                 ext_u = append_ext_browser(h.get("url", ""))
-                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 打開原物件網頁：{ext_u}")
             lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
@@ -778,7 +729,7 @@ def on_text(event):
             lines = [f"📍【台北市精選 {len(show_list)} 間物件・直接打開原網頁】"]
             for idx, h in enumerate(show_list, 1):
                 ext_u = append_ext_browser(h.get("url", ""))
-                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 打開原物件網頁：{ext_u}")
             lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
@@ -789,7 +740,7 @@ def on_text(event):
             lines = [f"🔍 為您找到雙北「{txt}」最新精選物件（共 {len(show_list)} 間）："]
             for idx, h in enumerate(show_list, 1):
                 ext_u = append_ext_browser(h.get("url", ""))
-                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 打開原物件網頁：{ext_u}")
             lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
