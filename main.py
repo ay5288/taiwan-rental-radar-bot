@@ -25,15 +25,32 @@ HOME_AFFILIATE_URL = "https://shopee.tw"
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(LINE_CHANNEL_SECRET)
 
-TAIPEI_NEW_TAIPEI_ZONES = ["台北", "臺北", "新北", "板橋", "新莊", "五股", "泰山", "中和", "永和", "三重", "蘆洲", "新店", "淡水", "汐止", "土城", "中山", "大安", "信義", "內湖", "士林", "北投", "松山", "萬華", "文山", "南港", "大同", "中正"]
+NEW_TAIPEI_ZONES = ["新北", "板橋", "新莊", "五股", "泰山", "中和", "永和", "三重", "蘆洲", "新店", "淡水", "汐止", "土城", "樹林", "林口", "蘆州"]
+TAIPEI_ZONES = ["台北", "臺北", "中山", "大安", "信義", "內湖", "士林", "北投", "松山", "萬華", "文山", "南港", "大同", "中正"]
+ALL_ZONES = NEW_TAIPEI_ZONES + TAIPEI_ZONES
 
 FALLBACK_HOUSES = [
-    {"id": "H01", "source": "591精準搜尋", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房即時列表", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://591.com.tw", "is_dup": False},
-    {"id": "H02", "source": "好房網快租", "area": "台北中山/淡水線", "title": "台北市中山區・捷運沿線電梯採光套房即時列表", "rent": "18500", "spec": "8~12坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
-    {"id": "H03", "source": "591精準搜尋", "area": "新北板橋/板南線", "title": "板橋・新埔・江子翠｜獨洗曬台電計費套房即時列表", "rent": "14800", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近板南線", "url": "https://591.com.tw", "is_dup": False},
-    {"id": "H04", "source": "FB雙北自租社團", "area": "新北中和/永和", "title": "中永和・景安頂溪捷運圈｜屋主自租免仲介費即時貼文", "rent": "14000", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://facebook.com", "is_dup": False}
+    {"id": "NT01", "source": "591手機精準列表", "area": "新北五股/泰山", "title": "五股・泰山・機捷沿線｜台電計費可租補獨立套房即時列表", "rent": "13500", "spec": "8~12坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT02", "source": "好房網快租", "area": "新北新莊/頭前庄", "title": "新莊副都心・頭前庄站｜獨洗曬採光電梯套房即時列表", "rent": "14800", "spec": "9~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近捷運", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "NT03", "source": "591手機精準列表", "area": "新北板橋/新埔", "title": "板橋・新埔・江子翠｜板南線一站進北市精選套房列表", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢獨洗曬", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT04", "source": "好房網快租", "area": "新北中和/景安", "title": "中和景安・南勢角捷運圈｜高CP值通勤族套房即時列表", "rent": "13800", "spec": "8~10坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢生活機能強", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "NT05", "source": "591手機精準列表", "area": "新北永和/頂溪", "title": "永和頂溪・永安市場站｜過橋即達古亭公館精選套房", "rent": "14500", "spec": "8~10坪 / 獨立套房", "tag": "🟢近捷運 🟢台電計費 🟢屋主自租", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT06", "source": "591手機精準列表", "area": "新北三重/台北橋", "title": "三重台北橋・菜寮站｜中和新蘆線直達北市套房列表", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近捷運", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT07", "source": "好房網快租", "area": "新北蘆洲/徐匯中學", "title": "蘆洲徐匯中學・三民高中站｜大空間陽台獨洗套房列表", "rent": "13000", "spec": "9~12坪 / 獨立套房", "tag": "🟢獨洗曬 🟢台電計費 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "NT08", "source": "591手機精準列表", "area": "新北新店/大坪林", "title": "新店大坪林・七張站｜松山新店線雙捷運電梯套房列表", "rent": "15000", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "NT09", "source": "好房網快租", "area": "新北土城/海山", "title": "土城海山・亞東醫院站｜板南線科技園區通勤精選套房", "rent": "13500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢近板南線 🟢免管理費", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "NT10", "source": "591手機精準列表", "area": "新北淡水/竹圍", "title": "淡水竹圍・紅樹林站｜景觀陽台大坪數高CP值套房列表", "rent": "11500", "spec": "10~14坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢獨洗曬", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP01", "source": "好房網快租", "area": "台北中山/雙連", "title": "台北市中山區・中山雙連松江南京雙捷運電梯套房列表", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近雙捷運 🟢代收包裹 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "TP02", "source": "591手機精準列表", "area": "台北大安/古亭", "title": "台北市大安區・古亭台電大樓文教靜巷精選套房列表", "rent": "19500", "spec": "7~10坪 / 獨立套房", "tag": "🟢台電計費 🟢近捷運 🟢可申請租補", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP03", "source": "好房網快租", "area": "台北內湖/港墘", "title": "台北市內湖區・港墘西湖站內科步行通勤電梯套房列表", "rent": "17500", "spec": "8~12坪 / 電梯套房", "tag": "🟢台電計費 🟢獨洗曬 🟢近內科", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "TP04", "source": "591手機精準列表", "area": "台北信義/永春", "title": "台北市信義區・永春後山埤站生活機能滿分精選套房", "rent": "18800", "spec": "8~11坪 / 獨立套房", "tag": "🟢近板南線 🟢可申請租補 🟢台電計費", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP05", "source": "好房網快租", "area": "台北松山/南京三民", "title": "台北市松山區・南京三民小巨蛋捷運圈質感套房列表", "rent": "18500", "spec": "8~11坪 / 電梯套房", "tag": "🟢近捷運 🟢代收包裹 🟢獨洗曬", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "TP06", "source": "591手機精準列表", "area": "台北士林/劍潭", "title": "台北市士林區・劍潭士林站夜市商圈採光套房即時列表", "rent": "16500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢近淡水線", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP07", "source": "好房網快租", "area": "台北北投/石牌", "title": "台北市北投區・石牌明德站榮總商圈安靜陽台套房列表", "rent": "15500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢獨洗曬 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "TP08", "source": "591手機精準列表", "area": "台北文山/景美", "title": "台北市文山區・景美萬隆站世新政大文教區高CP套房", "rent": "14500", "spec": "8~11坪 / 獨立套房", "tag": "🟢台電計費 🟢可申請租補 🟢屋主自租", "url": "https://591.com.tw", "is_dup": False},
+    {"id": "TP09", "source": "好房網快租", "area": "台北南港/昆陽", "title": "台北市南港區・昆陽南港軟體園區通勤精選套房列表", "rent": "17000", "spec": "8~12坪 / 電梯套房", "tag": "🟢近板南線 🟢台電計費 🟢可租補", "url": "https://housefun.com.tw", "is_dup": False},
+    {"id": "TP10", "source": "591手機精準列表", "area": "台北中正/萬華", "title": "台北市中正萬華・西門龍山寺善導寺雙捷運精選套房", "rent": "16800", "spec": "8~10坪 / 獨立套房", "tag": "🟢近雙捷運 🟢可申請租補 🟢台電計費", "url": "https://591.com.tw", "is_dup": False}
 ]
-
 FALLBACK_DEALS = [
     {"id": "G01", "cat": "除濕家電", "title": "一級能效 12L 靜音除濕機（雙北盆地潮濕防壁癌神器）", "orig_price": "7990", "sale_price": "5490", "code": "DRY5490", "url": HOME_AFFILIATE_URL, "desc": "雙北租屋必備，一級能效還可申請政府節能退稅"},
     {"id": "G02", "cat": "寢具床墊", "title": "台灣製造 10cm 記憶獨立筒床墊（捲包宅配直送上樓）", "orig_price": "4980", "sale_price": "2680", "code": "BED2680", "url": HOME_AFFILIATE_URL, "desc": "真空壓縮箱裝配送，搬家一個人也能輕鬆搬運"},
@@ -62,6 +79,13 @@ def run_ai_anti_trap(title: str, raw_tag: str = "") -> str:
         tags.append("🟢獨洗曬")
     return " ".join(tags) if tags else (raw_tag or "🟡現場請確認電費與租補")
 
+def detect_city_prefix(txt: str) -> str:
+    if any(z in txt for z in NEW_TAIPEI_ZONES):
+        return "新北"
+    if any(z in txt for z in TAIPEI_ZONES):
+        return "台北"
+    return "雙北"
+
 PTT_CACHE = {"ts": 0, "items": []}
 
 def get_ptt_taipei_safe():
@@ -71,29 +95,37 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/7.0 (https://onrender.com)", "Cookie": "over18=1"}
+        headers = {"User-Agent": "TaipeiRentalRadar/9.0 (https://onrender.com)", "Cookie": "over18=1"}
         res = requests.get("https://ptt.cc", headers=headers, timeout=6)
-        blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', res.text, re.S)
-        for idx, blk in enumerate(reversed(blocks)):
-            m_link = re.search(r'<a href="(/bbs/Rent_apart/[^"]+)">([^<]+)</a>', blk)
-            if m_link:
-                href, title = m_link.group(1), m_link.group(2).strip()
-                if any(c in title for c in TAIPEI_NEW_TAIPEI_ZONES) and "徵" not in title[:4]:
-                    city_tag = next((c for c in TAIPEI_NEW_TAIPEI_ZONES if c in title), "雙北")
-                    m_price = re.search(r'(\d{4,5})', title.replace(",", ""))
-                    rent_val = m_price.group(1) if m_price else "詳內文"
-                    sig = re.sub(r'[^\w]', '', title)[:12] + rent_val
-                    is_dup = (sig in seen_sigs) or ("仲介" in title and "服務費" in title)
-                    seen_sigs.add(sig)
-                    items.append({
-                        "id": f"PTT{idx+1}", "source": "PTT Rent_apart", "area": city_tag,
-                        "title": title, "rent": rent_val, "spec": "PTT 公開原文直達",
-                        "tag": run_ai_anti_trap(title), "url": "https://ptt.cc" + href, "is_dup": is_dup
-                    })
+        urls_to_fetch = ["https://ptt.cc"]
+        m_prev = re.search(r'<a class="btn wide" href="(/bbs/Rent_apart/index\d+\.html)">&lsaquo; 上頁</a>', res.text)
+        if m_prev:
+            urls_to_fetch.append("https://ptt.cc" + m_prev.group(1))
+        for page_idx, p_url in enumerate(urls_to_fetch):
+            html_txt = res.text if page_idx == 0 else requests.get(p_url, headers=headers, timeout=6).text
+            blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', html_txt, re.S)
+            for idx, blk in enumerate(reversed(blocks)):
+                m_link = re.search(r'<a href="(/bbs/Rent_apart/[^"]+)">([^<]+)</a>', blk)
+                if m_link:
+                    href, title = m_link.group(1), m_link.group(2).strip()
+                    if any(c in title for c in ALL_ZONES) and "徵" not in title[:4]:
+                        city_prefix = detect_city_prefix(title)
+                        zone_word = next((c for c in ALL_ZONES if c in title), "")
+                        area_label = f"{city_prefix}{zone_word}" if zone_word and zone_word not in ["新北", "台北", "臺北"] else city_prefix
+                        m_price = re.search(r'(\d{4,5})', title.replace(",", ""))
+                        rent_val = m_price.group(1) if m_price else "詳內文"
+                        sig = re.sub(r'[^\w]', '', title)[:12] + rent_val
+                        is_dup = (sig in seen_sigs) or ("仲介" in title and "服務費" in title)
+                        seen_sigs.add(sig)
+                        items.append({
+                            "id": f"PTT{page_idx}_{idx+1}", "source": "PTT Rent_apart", "area": area_label,
+                            "title": title, "rent": rent_val, "spec": "PTT 公開原文直達",
+                            "tag": run_ai_anti_trap(title), "url": "https://ptt.cc" + href, "is_dup": is_dup
+                        })
     except Exception:
         pass
     PTT_CACHE["ts"] = now
-    PTT_CACHE["items"] = items[:25]
+    PTT_CACHE["items"] = items[:30]
     return PTT_CACHE["items"]
 
 def fetch_rental_data():
@@ -112,7 +144,7 @@ def fetch_rental_data():
                 raw_u = str(h.get("url", "")).strip()
                 m_u = re.search(r'(https?://[^\s,，"\']+)', raw_u)
                 clean_u = m_u.group(1) if m_u else "https://591.com.tw"
-                if clean_u in ["https://591.com.tw", "https://591.com.tw", "https://591.com.tw"]:
+                if clean_u in ["https://591.com.tw", "https://591.com.tw", "https://591.com.tw", "https://591.com.tw"]:
                     clean_u = "https://591.com.tw"
                 h["url"] = clean_u
                 h["tag"] = run_ai_anti_trap(title_str, str(h.get("tag", "")))
@@ -123,7 +155,7 @@ def fetch_rental_data():
             sub_cnt = int(data.get("sub_count", 216))
     except Exception:
         pass
-    return ptt_list + (sheet_houses if sheet_houses else list(FALLBACK_HOUSES)), deals, sub_cnt
+    return ptt_list + sheet_houses + list(FALLBACK_HOUSES), deals, sub_cnt
 
 def call_sheet(payload: dict):
     try:
@@ -142,14 +174,14 @@ def root():
                 "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "PTT 公開原文直達"),
                 "tag": p.get("tag", ""), "url": p.get("url", "https://ptt.cc")
             })
-    return {"status": "Online", "service": "Taipei & New Taipei 10-Listing 5-Min Radar Pro 7.0"}
+    return {"status": "Online", "service": "Taipei & New Taipei 10-Listing 5-Min Radar Pro 9.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
     area: str = Form("新北板橋/板南線"), title: str = Form(...), rent: str = Form("15000"),
     spec: str = Form("9坪 / 獨立套房"), tag: str = Form("台電計費・可租補"), url: str = Form("")
 ):
-    target_url = url.strip() if url.strip().startswith("http") else "https://591.com.tw"
+    target_url = url.strip() if url.strip().startswith("http") else "https://591.com.twv2/rent/list?region=3&section=26"
     call_sheet({
         "action": "add_house", "area": area.strip(), "title": title.strip(),
         "rent": rent.strip(), "spec": spec.strip(), "tag": tag.strip(), "url": target_url
@@ -208,7 +240,7 @@ def taipei_rental_super_app(msg: str = ""):
       <div class="hero">
         <div style="font-size:12px;color:#FDE68A;font-weight:900;">⚡ 急件搶房通行證 · 全功能免費開放中</div>
         <div style="font-size:18px;font-weight:900;margin-top:6px;line-height:1.4;">雙北跨 5 大平台聚合導流，好物件上架 5 分鐘內每區精選推播 10 間！</div>
-        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 自動跳轉外部瀏覽器秒開原物件網頁</div>
+        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 自動跳轉外部瀏覽器秒開原物件列表</div>
       </div>
 
       <div class="card">
@@ -674,7 +706,6 @@ def get_user_name(uid: str):
         return line_bot_api.get_profile(uid).display_name
     except Exception:
         return "雙北租客"
-
 @handler.add(MessageEvent, message=TextMessage)
 def on_text(event):
     uid = event.source.user_id
@@ -718,21 +749,47 @@ def on_text(event):
             return
 
         houses, _, _ = fetch_rental_data()
-        if txt in ["最新好房", "最新列表", "好房"]:
-            lines = ["📡【雙北跨 5 大平台・最新精選 10 間物件】"]
-            for idx, h in enumerate(houses[:10], 1):
+        clean_houses = [h for h in houses if not h.get("is_dup")]
+
+        if txt in ["最新好房", "最新列表", "好房", "精選10間"]:
+            show_list = clean_houses[:10]
+            lines = [f"📡【雙北跨 5 大平台・最新精選 {len(show_list)} 間物件】"]
+            for idx, h in enumerate(show_list, 1):
                 ext_u = append_ext_browser(h.get("url", ""))
-                lines.append(f"\n{idx}. [{h.get('source','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
             lines.append(f"\n🎫 免費設定 3 組捷運線搶先通知 ＆ 看房工具箱：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
 
-        matched = [h for h in houses if any(k in (h.get("area", "") + h.get("title", "")) for k in [txt]) and len(txt) >= 2]
-        if matched:
-            lines = [f"🔍 為您找到雙北「{txt}」最新精選物件（最多 10 間）："]
-            for idx, h in enumerate(matched[:10], 1):
+        if txt in ["新北", "新北市", "新北物件"]:
+            matched = [h for h in clean_houses if any(z in (h.get("area", "") + h.get("title", "")) for z in NEW_TAIPEI_ZONES)]
+            show_list = matched[:10]
+            lines = [f"📍【新北市精選 {len(show_list)} 間物件・直接打開原網頁】"]
+            for idx, h in enumerate(show_list, 1):
                 ext_u = append_ext_browser(h.get("url", ""))
-                lines.append(f"\n{idx}. {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
+            lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
+            line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
+            return
+
+        if txt in ["台北", "臺北", "台北市", "臺北市", "台北物件", "北市"]:
+            matched = [h for h in clean_houses if any(z in (h.get("area", "") + h.get("title", "")) for z in TAIPEI_ZONES)]
+            show_list = matched[:10]
+            lines = [f"📍【台北市精選 {len(show_list)} 間物件・直接打開原網頁】"]
+            for idx, h in enumerate(show_list, 1):
+                ext_u = append_ext_browser(h.get("url", ""))
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
+            lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
+            line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
+            return
+
+        matched = [h for h in clean_houses if any(k in (h.get("area", "") + h.get("title", "")) for k in [txt]) and len(txt) >= 2]
+        if matched:
+            show_list = matched[:10]
+            lines = [f"🔍 為您找到雙北「{txt}」最新精選物件（共 {len(show_list)} 間）："]
+            for idx, h in enumerate(show_list, 1):
+                ext_u = append_ext_browser(h.get("url", ""))
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 用瀏覽器打開原物件：{ext_u}")
             lines.append(f"\n🎫 免費設定 5 分鐘搶先通知：\n{app_uri}")
             line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
             return
