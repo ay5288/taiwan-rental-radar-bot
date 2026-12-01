@@ -397,10 +397,12 @@ def taipei_rental_super_app(msg: str = ""):
       function toExtUrl(u, kw) {{
         const cleanKw = (kw || '雙北 獨立套房 台電').replace(/[/｜|（）()・]/g, ' ').trim();
         if (!u || !u.startsWith('http') || u.includes('google.com')) {{
-          return '{RENDER_BASE_URL}/go?kw=' + encodeURIComponent(cleanKw) + '&openExternalBrowser=1';
+          const q = encodeURIComponent('site' + String.fromCharCode(58) + '://591.com.tw/home ' + cleanKw);
+          return 'https://google.com' + q + '&openExternalBrowser=1';
         }}
         return u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
       }}
+
 
       const PLAT_LINKS = {{
         "新北新莊五股泰山": [
@@ -601,12 +603,14 @@ def taipei_rental_super_app(msg: str = ""):
     </script></body></html>"""
     return HTMLResponse(content=html)
 def append_ext_browser(u: str, kw: str = "") -> str:
+    clean_kw = re.sub(r'[/｜|（）()・]', ' ', kw).strip() or "雙北 獨立套房 台電"
     if not u or not u.startswith("http") or "google.com" in u:
-        q_kw = urllib.parse.quote(kw or "雙北 獨立套房 台電")
-        return f"{RENDER_BASE_URL}/go?kw={q_kw}&openExternalBrowser=1"
+        q = urllib.parse.quote("site" + chr(58) + "://591.com.tw/home " + clean_kw)
+        return "https://google.com" + q + "&openExternalBrowser=1"
     if "openExternalBrowser=1" not in u:
         return u + ("&" if "?" in u else "?") + "openExternalBrowser=1"
     return u
+
 
 def make_rental_carousel_card():
     S = chr(47)
