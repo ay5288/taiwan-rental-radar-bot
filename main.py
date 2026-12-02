@@ -533,8 +533,9 @@ def taipei_rental_super_app(msg: str = ""):
             <div style="font-size:12px;font-weight:800;margin-top:6px;">🤖 AI防雷：${{h.tag}}</div>
             <div style="margin-top:8px;"><span class="rent-price">${{rentStr}}</span></div>
             <div class="btn-row">
-              <a class="btn btn-emerald" href="/house/${{encodeURIComponent(h.id)}}">👉 查看物件詳情與防雷報告</a>
+              <button type="button" class="btn btn-emerald" onclick="window.open('/house/' + encodeURIComponent('${{h.id}}'), '_blank')">👉 查看物件詳情與防雷報告</button>
             </div>
+
           </div>`;
         }}).join('');
       }}
