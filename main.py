@@ -85,8 +85,8 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/14.0", "Cookie": "over18=1"}
-        curr_url = "https://ptt.cc"
+        headers = {"User-Agent": "TaipeiRentalRadar/15.0", "Cookie": "over18=1"}
+        curr_url = "/".join(["https:", "", "www.ptt.cc", "bbs", "Rent_apart", "index.html"])
         for page_idx in range(4):
             res = requests.get(curr_url, headers=headers, timeout=6)
             blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', res.text, re.S)
@@ -106,19 +106,57 @@ def get_ptt_taipei_safe():
                         items.append({
                             "id": f"PTT{page_idx}_{idx+1}", "source": "PTT 單一物件原文", "area": area_label,
                             "title": title, "rent": rent_val, "spec": "屋主/轉租單一物件內頁",
-                            "tag": run_ai_anti_trap(title), "url": "https://ptt.cc" + href, "is_dup": is_dup
+                            "tag": run_ai_anti_trap(title), "url": "/".join(["https:", "", "www.ptt.cc"]) + href, "is_dup": is_dup
                         })
             m_prev = re.search(r'<a class="btn wide" href="(/bbs/Rent_apart/index\d+\.html)">&lsaquo; 上頁</a>', res.text)
             if not m_prev: break
-            curr_url = "https://ptt.cc" + m_prev.group(1)
+            curr_url = "/".join(["https:", "", "www.ptt.cc"]) + m_prev.group(1)
     except Exception:
         pass
     PTT_CACHE["ts"] = now
     PTT_CACHE["items"] = items[:40]
     return PTT_CACHE["items"]
 
+R591_CACHE = {"ts": 0, "items": []}
+
+def get_591_public_index():
+    now = datetime.datetime.utcnow().timestamp()
+    if now - R591_CACHE["ts"] < 600 and R591_CACHE["items"]:
+        return R591_CACHE["items"]
+    items = []
+    CL = chr(58)
+    base_rss = "/".join(["https:", "", "://google.com", "rss", "search"])
+    site_591 = "site" + CL + "/".join(["://591.com.tw", "home"])
+    queries = [f"{site_591} 新北 套房", f"{site_591} 台北 套房", f"{site_591} 永和 板橋 新莊 套房"]
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36"}
+    for q_idx, q_str in enumerate(queries):
+        try:
+            rss_url = f"{base_rss}?q={urllib.parse.quote(q_str)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+            res = requests.get(rss_url, headers=headers, timeout=6)
+            entries = re.findall(r'<item>(.*?)</item>', res.text, re.S)
+            for idx, ent in enumerate(entries[:15]):
+                m_t = re.search(r'<title>(.*?)</title>', ent)
+                m_l = re.search(r'<link>(.*?)</link>', ent)
+                if m_t and m_l:
+                    raw_title = re.sub(r'\s*-\s*591.*$', '', m_t.group(1)).strip()
+                    city_prefix = detect_city_prefix(raw_title)
+                    zone_word = next((c for c in ALL_ZONES if c in raw_title), "")
+                    area_label = f"{city_prefix}{zone_word}" if zone_word and zone_word not in ["新北", "台北", "臺北"] else city_prefix
+                    m_p = re.search(r'(\d{1,2}[,.]?\d{3})\s*元', raw_title)
+                    rent_val = m_p.group(1).replace(",", "") if m_p else "詳見591內頁"
+                    items.append({
+                        "id": f"R591_{q_idx}_{idx+1}", "source": "591房屋交易網", "area": area_label,
+                        "title": raw_title, "rent": rent_val, "spec": "591單一物件詳情",
+                        "tag": run_ai_anti_trap(raw_title), "url": m_l.group(1).strip(), "is_dup": False
+                    })
+        except Exception:
+            pass
+    R591_CACHE["ts"] = now
+    R591_CACHE["items"] = items[:35]
+    return R591_CACHE["items"]
 def fetch_rental_data():
     ptt_list = get_ptt_taipei_safe()
+    r591_list = get_591_public_index()
     sheet_houses = []
     deals = list(FALLBACK_DEALS)
     sub_cnt = 216
@@ -133,8 +171,6 @@ def fetch_rental_data():
                 raw_u = str(h.get("url", "")).strip()
                 m_u = re.search(r'(https?://[^\s,，"\']+)', raw_u)
                 clean_u = m_u.group(1) if m_u else ""
-                if any(bad in clean_u for bad in ["591.com.tw", "rakuya.com.tw", "housefun.com.tw", "google.com"]):
-                    clean_u = ""
                 h["url"] = clean_u
                 h["tag"] = run_ai_anti_trap(title_str, str(h.get("tag", "")))
                 h["is_dup"] = False
@@ -143,7 +179,7 @@ def fetch_rental_data():
             sub_cnt = int(data.get("sub_count", 216))
     except Exception:
         pass
-    return ptt_list + sheet_houses + list(FALLBACK_HOUSES), deals, sub_cnt
+    return r591_list + ptt_list + sheet_houses + list(FALLBACK_HOUSES), deals, sub_cnt
 
 def call_sheet(payload: dict):
     try:
@@ -155,14 +191,15 @@ def call_sheet(payload: dict):
 @app.api_route("/", methods=["GET", "HEAD"])
 def root():
     ptt_items = get_ptt_taipei_safe()
-    for p in ptt_items[:15]:
+    r591_items = get_591_public_index()
+    for p in (r591_items[:10] + ptt_items[:10]):
         if not p.get("is_dup"):
             call_sheet({
                 "action": "add_house", "area": p.get("area", "雙北"), "title": p.get("title", ""),
-                "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "屋主/轉租單一物件內頁"),
-                "tag": p.get("tag", ""), "url": p.get("url", "https://ptt.cc")
+                "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "單一物件內頁"),
+                "tag": p.get("tag", ""), "url": p.get("url", "")
             })
-    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 14.0"}
+    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 15.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
@@ -179,12 +216,12 @@ async def web_house_add(
 @app.get("/house/{hid}", response_class=HTMLResponse)
 def house_detail_page(hid: str):
     houses, _, _ = fetch_rental_data()
-    h = next((x for x in houses if str(x.get("id")) == hid), houses)
+    h = next((x for x in houses if str(x.get("id")) == hid), houses[0])
     rent_str = f"NT$ {int(h['rent']):,} / 月" if str(h.get("rent", "")).isdigit() else str(h.get("rent", "詳內文"))
     raw_u = str(h.get("url", "")).strip()
     zone_kw = next((z for z in ALL_ZONES if z in str(h.get("area", "")) and z not in ["新北", "台北", "臺北"]), "新北")
     ptt_search = "/".join(["https:", "", "www.ptt.cc", "bbs", "Rent_apart", "search"]) + "?q=" + urllib.parse.quote(zone_kw)
-    target_url = raw_u if ("ptt.cc" in raw_u and "/bbs/" in raw_u) else ptt_search
+    target_url = raw_u if raw_u.startswith("http") else ptt_search
 
     html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
@@ -209,15 +246,10 @@ def house_detail_page(hid: str):
         1. 簽約前請核對房東身分證與建物權狀。<br>
         2. 依內政部定型化契約，房東不得禁止申請租屋補助或報稅。
       </div>
-      <a class="btn btn-green" href="{target_url}">🌐 前往 PTT 租屋板查看該區真實貼文</a>
+      <a class="btn btn-green" target="_blank" rel="noopener" href="{target_url}">🌐 前往原始貼文 / 公開平台查看詳情</a>
       <a class="btn btn-gray" href="/rental_app">⬅️ 返回雙北急件搶房雷達列表</a>
     </div></body></html>"""
     return HTMLResponse(content=html)
-
-
-
-
-
 @app.get("/rental_app", response_class=HTMLResponse)
 def taipei_rental_super_app(msg: str = ""):
     houses, deals, sub_cnt = fetch_rental_data()
@@ -271,7 +303,7 @@ def taipei_rental_super_app(msg: str = ""):
       <div class="hero">
         <div style="font-size:12px;color:#FDE68A;font-weight:900;">⚡ 急件搶房通行證 · 全功能免費開放中</div>
         <div style="font-size:18px;font-weight:900;margin-top:6px;line-height:1.4;">雙北跨 5 大平台聚合導流，好物件上架 5 分鐘內每區精選推播 10 間！</div>
-        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 每筆皆附專屬防雷詳情內頁，手機點擊 100% 秒開</div>
+        <div style="font-size:11px;opacity:0.9;margin-top:6px;">免費可設 3 組捷運線條件 · 整合 591 公開索引與 PTT 原文，點擊秒開詳情內頁</div>
       </div>
 
       <div class="card">
@@ -482,7 +514,7 @@ def taipei_rental_super_app(msg: str = ""):
         const city = document.getElementById('plat-city').value;
         const list = PLAT_LINKS[city] || PLAT_LINKS["新北新莊五股泰山"];
         document.getElementById('plat-links').innerHTML = list.map(p =>
-          `<a class="plat-btn" href="${{toExtUrl(p.url, p.kw)}}">${{p.name}}</a>`
+          `<a class="plat-btn" target="_blank" rel="noopener" href="${{toExtUrl(p.url, p.kw)}}">${{p.name}}</a>`
         ).join('');
       }}
 
@@ -510,7 +542,7 @@ def taipei_rental_super_app(msg: str = ""):
       }}
 
       function renderHouseCats() {{
-        const cats = ['全部', '新北', '台北', 'PTT 單一物件原文'];
+        const cats = ['全部', '591房屋交易網', 'PTT 單一物件原文', '新北', '台北'];
         document.getElementById('house-cats').innerHTML = cats.map(c =>
           `<button type="button" class="cat-pill ${{curZone === c ? 'active' : ''}}" onclick="setZone('${{c}}')">${{c}}</button>`
         ).join('');
@@ -535,7 +567,6 @@ def taipei_rental_super_app(msg: str = ""):
             <div class="btn-row">
               <button type="button" class="btn btn-emerald" onclick="window.open('/house/' + encodeURIComponent('${{h.id}}'), '_blank')">👉 查看物件詳情與防雷報告</button>
             </div>
-
           </div>`;
         }}).join('');
       }}
@@ -624,7 +655,7 @@ def taipei_rental_super_app(msg: str = ""):
       function copyDeal(code, url, btn) {{
         if (code && navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {{}});
         btn.innerText = '✅ 已複製碼！跳轉中...';
-        setTimeout(() => {{ window.location.href = toExtUrl(url, '雙北 租屋 居家好物'); }}, 400);
+        setTimeout(() => {{ window.open(toExtUrl(url, '雙北 租屋 居家好物'), '_blank'); }}, 400);
       }}
 
       function renderDeals() {{
@@ -826,4 +857,3 @@ def on_text(event):
         line_bot_api.reply_message(event.reply_token, FlexSendMessage(alt_text="🏠 雙北急件搶房雷達 Pro", contents=card))
     except Exception as e:
         line_bot_api.push_message(uid, TextSendMessage(text=f"🏠 雙北租屋雷達提示：{str(e)[:80]}"))
-
