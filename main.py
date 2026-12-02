@@ -85,9 +85,9 @@ def get_ptt_taipei_safe():
     items = []
     seen_sigs = set()
     try:
-        headers = {"User-Agent": "TaipeiRentalRadar/15.0", "Cookie": "over18=1"}
+        headers = {"User-Agent": "TaipeiRentalRadar/16.0", "Cookie": "over18=1"}
         curr_url = "/".join(["https:", "", "www.ptt.cc", "bbs", "Rent_apart", "index.html"])
-        for page_idx in range(4):
+        for page_idx in range(8):
             res = requests.get(curr_url, headers=headers, timeout=6)
             blocks = re.findall(r'<div class="r-ent">(.*?)<div class="mark">', res.text, re.S)
             for idx, blk in enumerate(reversed(blocks)):
@@ -114,7 +114,7 @@ def get_ptt_taipei_safe():
     except Exception:
         pass
     PTT_CACHE["ts"] = now
-    PTT_CACHE["items"] = items[:40]
+    PTT_CACHE["items"] = items[:80]
     return PTT_CACHE["items"]
 
 R591_CACHE = {"ts": 0, "items": []}
@@ -164,7 +164,7 @@ def fetch_rental_data():
             sub_cnt = int(data.get("sub_count", 216))
     except Exception:
         pass
-    return r591_list + ptt_list + sheet_houses + list(FALLBACK_HOUSES), deals, sub_cnt
+    return ptt_list + r591_list + sheet_houses + list(FALLBACK_HOUSES), deals, sub_cnt
 
 def call_sheet(payload: dict):
     try:
@@ -176,15 +176,14 @@ def call_sheet(payload: dict):
 @app.api_route("/", methods=["GET", "HEAD"])
 def root():
     ptt_items = get_ptt_taipei_safe()
-    r591_items = get_591_public_index()
-    for p in (r591_items[:10] + ptt_items[:10]):
+    for p in ptt_items[:15]:
         if not p.get("is_dup"):
             call_sheet({
                 "action": "add_house", "area": p.get("area", "雙北"), "title": p.get("title", ""),
-                "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "單一物件內頁"),
+                "rent": p.get("rent", "詳內文"), "spec": p.get("spec", "屋主/轉租單一物件內頁"),
                 "tag": p.get("tag", ""), "url": p.get("url", "")
             })
-    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 15.0"}
+    return {"status": "Online", "service": "Taipei & New Taipei Direct-Listing Radar Pro 16.0"}
 
 @app.post("/api/house_add")
 async def web_house_add(
@@ -204,9 +203,17 @@ def house_detail_page(hid: str):
     h = next((x for x in houses if str(x.get("id")) == hid), houses[0])
     rent_str = f"NT$ {int(h['rent']):,} / 月" if str(h.get("rent", "")).isdigit() else str(h.get("rent", "詳內文"))
     raw_u = str(h.get("url", "")).strip()
+    is_taipei = any(z in str(h.get("area", "")) for z in TAIPEI_ZONES)
+    region_code = "1" if is_taipei else "3"
+    m591_url = "/".join(["https:", "", "://591.com.tw", "v2", "rent"]) + f"?region={region_code}"
     zone_kw = next((z for z in ALL_ZONES if z in str(h.get("area", "")) and z not in ["新北", "台北", "臺北"]), "新北")
     ptt_search = "/".join(["https:", "", "www.ptt.cc", "bbs", "Rent_apart", "search"]) + "?q=" + urllib.parse.quote(zone_kw)
-    target_url = raw_u if raw_u.startswith("http") else ptt_search
+
+    if raw_u.startswith("http"):
+        action_btns = f'''<a class="btn btn-green" target="_blank" rel="noopener" href="{raw_u}">🌐 前往 PTT 原始貼文查看屋主聯繫方式</a>'''
+    else:
+        action_btns = f'''<a class="btn btn-green" target="_blank" rel="noreferrer noopener" href="{m591_url}">🏠 前往 591 {'台北市' if is_taipei else '新北市'}租屋（無來源阻擋模式）</a>
+        <a class="btn btn-navy" target="_blank" rel="noopener" href="{ptt_search}">🌐 前往 PTT 租屋板查看「{zone_kw}」真實貼文</a>'''
 
     html = f"""<!DOCTYPE html><html><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
@@ -219,6 +226,7 @@ def house_detail_page(hid: str):
       .box {{ background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px; margin:12px 0; font-size:14px; line-height:1.6; }}
       .btn {{ display:block; text-align:center; text-decoration:none; padding:14px; border-radius:12px; font-size:15px; font-weight:900; margin-top:10px; }}
       .btn-green {{ background:#047857; color:#FFF; }}
+      .btn-navy {{ background:#1E3A8A; color:#FFF; }}
       .btn-gray {{ background:#E2E8F0; color:#334155; }}
     </style></head><body><div class="card">
       <span class="badge">📡 {h.get('source', '雙北雷達')} · {h.get('area', '')}</span>
@@ -231,10 +239,11 @@ def house_detail_page(hid: str):
         1. 簽約前請核對房東身分證與建物權狀。<br>
         2. 依內政部定型化契約，房東不得禁止申請租屋補助或報稅。
       </div>
-      <a class="btn btn-green" target="_blank" rel="noopener" href="{target_url}">🌐 前往原始貼文 / 公開平台查看詳情</a>
+      {action_btns}
       <a class="btn btn-gray" href="/rental_app">⬅️ 返回雙北急件搶房雷達列表</a>
     </div></body></html>"""
     return HTMLResponse(content=html)
+
 @app.get("/rental_app", response_class=HTMLResponse)
 def taipei_rental_super_app(msg: str = ""):
     houses, deals, sub_cnt = fetch_rental_data()
