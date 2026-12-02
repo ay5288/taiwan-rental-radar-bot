@@ -732,11 +732,15 @@ def on_text(event):
     app_uri = f"{RENDER_BASE_URL}/rental_app?openExternalBrowser=1"
 
     try:
+        houses, _, _ = fetch_rental_data()
+        clean_houses = [h for h in houses if not h.get("is_dup")]
+
         if txt.startswith("通行證"):
             raw = txt.replace("通行證", "", 1).strip()
             segs = [s.strip() for s in raw.split("/") if s.strip()]
             filter_agent = "Y"
             cond_strs = []
+            target_zones = []
             for seg in segs:
                 if "過濾仲介" in seg:
                     filter_agent = "Y"
@@ -745,30 +749,34 @@ def on_text(event):
                 else:
                     m = re.search(r'(.+?)\s+(\d+)\s*[-~～]\s*(\d+)', seg)
                     if m:
-                        zones = ",".join([z.strip() for z in re.split(r'[,，、\s]+', m.group(1)) if z.strip()][:2])
+                        z_list = [z.strip() for z in re.split(r'[,，、\s]+', m.group(1)) if z.strip()][:2]
+                        target_zones.extend(z_list)
+                        zones = ",".join(z_list)
                         cond_strs.append(f"{zones}|{m.group(2)}|{m.group(3)}")
             if not cond_strs:
-                line_bot_api.reply_message(event.reply_token, TextSendMessage(text=f"⚠️ 格式提示：請輸入例如「通行證 五股,新莊 9000-16000 / 板橋,新埔 12000-19000 / 過濾仲介」，或直接點下方網頁一鍵產生：\n{app_uri}"))
+                line_bot_api.reply_message(event.reply_token, TextSendMessage(text=f"⚠️ 格式提示：請輸入例如「通行證 永和 9000-16000 / 板橋,新埔 12000-19000 / 過濾仲介」，或直接點下方網頁一鍵產生：\n{app_uri}"))
                 return
             c1 = cond_strs[0] if len(cond_strs) > 0 else ""
             c2 = cond_strs[1] if len(cond_strs) > 1 else ""
             c3 = cond_strs[2] if len(cond_strs) > 2 else ""
             uname = get_user_name(uid)
             call_sheet({"action": "subscribe_v2", "user_id": uid, "user_name": uname, "c1": c1, "c2": c2, "c3": c3, "filter_agent": filter_agent})
-            msg = (
-                f"🎉 恭喜 {uname}！已為您【免費開通】雙北急件搶房通行證！\n\n"
-                f"📌 監控條件 1：{c1}\n"
-                + (f"📌 監控條件 2：{c2}\n" if c2 else "")
-                + (f"📌 監控條件 3：{c3}\n" if c3 else "")
-                + f"🛡️ 仲介重複過濾：{'開啟' if filter_agent == 'Y' else '關閉'}\n"
-                f"⚡ 推播規模：5 分鐘內每區極速推播精選 10 間（每筆皆附專屬詳情內頁）\n\n"
-                f"🎙️ 立即開啟現場分貝儀／羅盤採光儀／契約掃描器：\n{app_uri}"
-            )
-            line_bot_api.reply_message(event.reply_token, TextSendMessage(text=msg))
-            return
 
-        houses, _, _ = fetch_rental_data()
-        clean_houses = [h for h in houses if not h.get("is_dup")]
+            matched = [h for h in clean_houses if any(z in (h.get("area", "") + h.get("title", "")) for z in target_zones)]
+            others = [h for h in clean_houses if h not in matched]
+            show_list = (matched + others)[:10]
+
+            lines = [
+                f"🎉 恭喜 {uname}！已為您【免費開通】雙北急件搶房通行證！\n"
+                f"📌 監控條件 1：{c1}" + (f"\n📌 監控條件 2：{c2}" if c2 else "") + (f"\n📌 監控條件 3：{c3}" if c3 else "") + "\n"
+                f"⚡ 以下立即為您送上首批精選 {len(show_list)} 間（優先鎖定 {'、'.join(target_zones)}）："
+            ]
+            for idx, h in enumerate(show_list, 1):
+                detail_u = get_house_detail_url(h)
+                lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 查看物件詳情與防雷：{detail_u}")
+            lines.append(f"\n🎙️ 開啟現場分貝儀／羅盤採光儀／契約掃描器：\n{app_uri}")
+            line_bot_api.reply_message(event.reply_token, TextSendMessage(text="\n".join(lines)))
+            return
 
         if txt in ["最新好房", "最新列表", "好房", "精選10間"]:
             show_list = clean_houses[:10]
@@ -803,9 +811,10 @@ def on_text(event):
             return
 
         matched = [h for h in clean_houses if any(k in (h.get("area", "") + h.get("title", "")) for k in [txt]) and len(txt) >= 2]
-        if matched:
-            show_list = matched[:10]
-            lines = [f"🔍 為您找到雙北「{txt}」最新精選物件（共 {len(show_list)} 間）："]
+        if matched or any(z in txt for z in ALL_ZONES):
+            others = [h for h in clean_houses if h not in matched]
+            show_list = (matched + others)[:10]
+            lines = [f"🔍 為您找到雙北「{txt}」最新精選物件（滿額 {len(show_list)} 間）："]
             for idx, h in enumerate(show_list, 1):
                 detail_u = get_house_detail_url(h)
                 lines.append(f"\n{idx}. [{h.get('area','')}] {h.get('title','')}\n   💰 月租：{h.get('rent','')}｜🤖 {h.get('tag','')}\n   👉 查看物件詳情與防雷：{detail_u}")
@@ -817,3 +826,4 @@ def on_text(event):
         line_bot_api.reply_message(event.reply_token, FlexSendMessage(alt_text="🏠 雙北急件搶房雷達 Pro", contents=card))
     except Exception as e:
         line_bot_api.push_message(uid, TextSendMessage(text=f"🏠 雙北租屋雷達提示：{str(e)[:80]}"))
+
